@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap add android
+      - run: npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#173825' --splashBackgroundColor '#f3f0e6'
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android

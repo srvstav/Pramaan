@@ -6,6 +6,7 @@ import { useTownships } from '../lib/store'
 import { latestMonth, monthReport, roundRs, sentOn, whatsappLink, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon } from '../ui/bits'
 import { Body } from './Report'
+import { tap } from '../native'
 import '../app/app.css'
 import './report.css'
 import './resident.css'
@@ -29,9 +30,9 @@ export default function ResidentApp() {
           <Route path="about" element={<About />} />
         </Routes>
         <nav className="tabs tabs-3">
-          <NavLink end to="/home"><Icon.report /><span>Report</span></NavLink>
-          <NavLink to="/home/fixes"><Icon.tool /><span>Fixes</span></NavLink>
-          <NavLink to="/home/about"><Icon.label /><span>How it works</span></NavLink>
+          <NavLink end to="/home" onClick={tap}><Icon.report /><span>Report</span></NavLink>
+          <NavLink to="/home/fixes" onClick={tap}><Icon.tool /><span>Fixes</span></NavLink>
+          <NavLink to="/home/about" onClick={tap}><Icon.label /><span>How it works</span></NavLink>
         </nav>
       </div>
     </div>
@@ -63,7 +64,7 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
         <div className="chips ra-months" role="tablist" aria-label="Month">
           {months.slice(-6).map(v => <button key={v} role="tab" aria-selected={v === month} className={v === month ? 'on' : ''}
             ref={v === month ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined}
-            onClick={() => setM(v)}>{monthLabel(v)}</button>)}
+            onClick={() => { tap(); setM(v) }}>{monthLabel(v)}</button>)}
         </div>
 
         <div className="ra-summary">

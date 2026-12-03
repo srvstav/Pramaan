@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Capacitor } from '@capacitor/core'
 import './styles.css'
+import { setupNative } from './native'
 import Site from './site/Site'
 import Label from './site/Label'
 import CommitteeApp from './app/CommitteeApp'
@@ -14,6 +15,7 @@ import { useLocation } from 'react-router-dom'
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0) }, [pathname]); return null }
 const native = Capacitor.isNativePlatform()
 
+setupNative()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>

@@ -73,3 +73,15 @@ img, svg { display: block; }
 .scale-l { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; font: 400 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+
+/* Native feel: no grey tap flash, no rubber-band page, no accidental text selection on controls. */
+html { -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior-y: none; }
+button, a, label, nav, .chips, .tabs { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.native body { -webkit-user-select: none; user-select: none; }
+.native .screen { padding-top: max(env(safe-area-inset-top), 40px); }
+.native .ra-hero-top { top: max(env(safe-area-inset-top), 34px); }
+.native .ra-hero { height: 324px; }
+.screen, .ra-home { animation: screen-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .screen, .ra-home { animation: none; } }

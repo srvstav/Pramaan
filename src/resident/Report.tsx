@@ -6,6 +6,7 @@ import { useTownship } from '../lib/store'
 import { DOC_OF, DOUBTS_FOR_INSPECTION, doubtId, getDoubt, latestMonth, lineFor, monthReport, prevMonth, roundRs, sentOn, toggleDoubt } from '../lib/report'
 import { DOCS } from '../app/Docs'
 import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
+import { tap } from '../native'
 import '../app/app.css'
 import './report.css'
 
@@ -69,7 +70,7 @@ export function Body({ t, m }: { t: Township; m: string }) {
           const isOpen = open === k
           return (
             <li key={k} className={isOpen ? 'open' : ''}>
-              <button className="rp-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : k)}>
+              <button className="rp-row" aria-expanded={isOpen} onClick={() => { tap(); setOpen(isOpen ? null : k) }}>
                 <span className="li-i"><IndIcon k={k} /></span>
                 <span className="li-t"><b>{IND[k].name}</b>
                   <span>{r.value === null ? <span className="rp-miss">{lineFor(k, null)}</span> : <><span className="mono">{fmt(r.value, 0)}</span> {lineFor(k, r.value).replace(/^[\d,.]+ ?/, '')}</>}
@@ -111,7 +112,7 @@ function Evidence({ t, m, k }: { t: Township; m: string; k: Key }) {
       {r.gap !== null && <p className={`tag ${r.flagged ? 'tag-warn' : 'tag-ok'}`}>{fmt(r.gap * 100, 1)}% apart, limit {TOLERANCE * 100}%</p>}
       <p className="small">{r.note}</p>
       <p className="small muted">{IND[k].why}</p>
-      <button className={`btn btn-sm ${d.mine ? 'btn-ink' : 'btn-line'} rp-doubt`} onClick={() => setD(toggleDoubt(did))}>
+      <button className={`btn btn-sm ${d.mine ? 'btn-ink' : 'btn-line'} rp-doubt`} onClick={() => { tap(); setD(toggleDoubt(did)) }}>
         <Icon.doubt />{d.mine ? 'You doubt this number' : 'I doubt this'}
       </button>
       {d.n > 0 && <p className="small muted">{d.n} {d.n === 1 ? 'resident doubts' : 'residents doubt'} this number. At {DOUBTS_FOR_INSPECTION}, Pramaan sends an inspector{d.n >= DOUBTS_FOR_INSPECTION ? ', and one is now scheduled' : ''}.</p>}
