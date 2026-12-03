@@ -1,5 +1,6 @@
 // Sample townships. All names and figures are invented for demonstration and are labelled as sample data in the interface.
 import type { Fault, Grade, Key, MonthDocs, Township } from './model'
+import { solarExpected } from './model'
 
 interface Target { water: number; reuse: number; energy: number; solar: number; waste: number; labFail?: string[]; skipWaste?: string[] }
 
@@ -26,7 +27,7 @@ function build(homes: number, residents: number, solarKw: number, plan: Record<s
       const wet = residents * 0.25 * d / 1000
       const comp = +(wet * (t.waste / 100) * j()).toFixed(1)
       const sent = +(wet - comp).toFixed(1)
-      const inverterKwh = Math.round(solarKw * 1450 * d / 365 * (t.solar / 100) * j())
+      const inverterKwh = Math.round(solarExpected(solarKw, month) * (t.solar / 100) * j())
       const m: MonthDocs = {
         month,
         water: { municipalKl, municipalRs, tankerKl, tankerRs, bankRs: municipalRs + tankerRs },

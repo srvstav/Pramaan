@@ -6,6 +6,11 @@ export type Key = 'water' | 'reuse' | 'energy' | 'solar' | 'waste'
 export const KEYS: Key[] = ['water', 'reuse', 'energy', 'solar', 'waste']
 /** Expected yearly output of rooftop solar in Indore, units per kW (installers quote 1,400 to 1,600). */
 export const SOLAR_YIELD = 1450
+/** Expected units per kW of panels in each month in Indore, January first. An estimate shaped like
+ *  PVWatts output for central India: high from March to May, lowest in the July and August monsoon. Sums to SOLAR_YIELD. */
+export const SOLAR_MONTHLY = [125, 130, 150, 150, 150, 120, 85, 85, 95, 125, 120, 115]
+/** Units a township's panels should produce in a month (YYYY-MM). */
+export const solarExpected = (kw: number, ym: string) => kw * SOLAR_MONTHLY[Number(ym.slice(5, 7)) - 1]
 
 /** Sources must agree within this share; otherwise the worse reading is used and the site is flagged for inspection. */
 export const TOLERANCE = 0.08
@@ -231,7 +236,7 @@ export function gradePeriod(t: Township, ms: string[], quarter: string): Quarter
       const miss = docs.filter(d => !d.solar).map(d => monthLabel(d.month))
       if (!docs.length || miss.length) r.solar = empty('solar', miss, 'A missing solar reading scores E until it is uploaded.')
       else {
-        const expected = t.solarKw * SOLAR_YIELD * nDays / 365
+        const expected = docs.reduce((s, d) => s + solarExpected(t.solarKw, d.month), 0)
         const a = docs.reduce((s, d) => s + d.solar!.inverterKwh, 0) / expected * 100
         const b = docs.reduce((s, d) => s + d.solar!.meterKwh, 0) / expected * 100
         const x = reconcile('solar', a, b)
