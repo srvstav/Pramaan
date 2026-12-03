@@ -1,0 +1,42 @@
+.ra-home { min-height: 100dvh; padding-bottom: 104px; }
+.ra-hero { position: relative; height: 300px; overflow: hidden; }
+.ra-aerial { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ra-hero-top { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.glass { background: rgba(255, 253, 248, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255, 255, 255, 0.55); color: var(--ink); box-shadow: 0 6px 24px rgba(23, 56, 37, 0.12); }
+.ra-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px 0 18px; border-radius: 999px; font-size: 17px; font-weight: 600; min-width: 0; }
+.ra-pick span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ra-pick svg { transform: rotate(90deg); flex: none; }
+.ra-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.ra-tag { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.ra-meta { position: absolute; left: 16px; bottom: 44px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+
+.ra-sheet { position: relative; margin-top: -28px; padding: 10px 18px 0; border-radius: 28px 28px 0 0; background: var(--paper); display: flex; flex-direction: column; gap: 14px; }
+.ra-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 2px; }
+.ra-months { margin-top: 2px; }
+.ra-summary { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 26px; background: var(--card); border: 1px solid var(--line); }
+.ra-ring { position: relative; flex: none; width: 120px; height: 120px; }
+.ra-ring svg { transform: rotate(-90deg); }
+.ra-ring circle[class^='ring-'] { animation: ra-arc 700ms var(--ease) both; }
+.ring-A { stroke: var(--gA); } .ring-B { stroke: var(--gB); } .ring-C { stroke: var(--gC); } .ring-D { stroke: var(--gD); } .ring-E { stroke: var(--gE); }
+.ra-ring-g { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
+.t-A { color: var(--gA); } .t-B { color: var(--gB); } .t-C { color: #8a6a00; } .t-D { color: #a85512; } .t-E { color: var(--gE); }
+.ra-sum-t { display: grid; gap: 4px; min-width: 0; }
+.ra-sum-t b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.ra-sum-t > span:last-child { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.ra-loss { font-size: 18px; color: var(--ink); font-weight: 600; }
+.ra-body { display: flex; flex-direction: column; gap: 14px; }
+.ra-body .rp-head, .ra-body .rp-hero, .ra-body > .money { display: none; }
+.btn-wa { background: #1f7a4d; color: #fff; text-decoration: none; }
+@keyframes ra-arc { from { stroke-dasharray: 0 400; } }
+
+.tabs-3 { grid-template-columns: repeat(3, 1fr); }
+.ra-steps { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 10px; }
+.ra-steps li { counter-increment: s; display: grid; gap: 4px; padding: 16px 16px 16px 58px; position: relative; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.ra-steps li::before { content: counter(s); position: absolute; left: 16px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.ra-steps b { font-weight: 600; }
+.ra-steps span { font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+.ra-lim { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: center; padding: 14px; }
+.ra-lim-g { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ra-lim-g > span { display: flex; align-items: center; gap: 6px; }
+.ra-lim-g small { font-size: 13px; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .ra-ring circle[class^='ring-'] { animation: none; } }

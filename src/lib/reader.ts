@@ -1,7 +1,7 @@
 // Reads figures from an uploaded bill. PDFs are read with Mozilla pdf.js; photos are read with Tesseract.js OCR.
 // The result only pre-fills the form. The accounts person checks every figure before saving.
 
-export type BillKind = 'water' | 'tanker' | 'stp' | 'power' | 'waste' | 'bank'
+export type BillKind = 'water' | 'tanker' | 'stp' | 'power' | 'solar' | 'waste' | 'bank'
 
 export async function extractText(file: File, onProgress?: (p: number) => void): Promise<string> {
   if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
@@ -50,6 +50,7 @@ export function parseBill(kind: BillKind, text: string): Record<string, number> 
     case 'water': out.kl = withUnit(text, 'kl|kilo ?litres?|kilolitres?|m3|cubic metres?') ?? near(text, 'consumption|quantity'); out.rs = amount(text); break
     case 'tanker': out.kl = withUnit(text, 'kl|kilo ?litres?|kilolitres?'); out.rs = amount(text); break
     case 'stp': out.kl = near(text, 'treated water (?:reused|supplied)|reused|recycled', '(?:kl)?') ?? withUnit(text, 'kl'); break
+    case 'solar': out.kwh = near(text, 'generation|generated|solar|total yield|e-total|energy', '(?:kwh|units)?'); break
     case 'power': out.import = near(text, 'import|units consumed|consumption|energy consumed', '(?:kwh)?'); out.export = near(text, 'export|exported|solar export', '(?:kwh)?'); out.rs = amount(text); break
     case 'waste': out.t = withUnit(text, 't|tonnes?|tons?|mt'); out.rs = amount(text); break
     case 'bank': out.rs = amount(text); break

@@ -2,8 +2,10 @@
 
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'E'
 export const GRADES: Grade[] = ['A', 'B', 'C', 'D', 'E']
-export type Key = 'water' | 'reuse' | 'energy' | 'waste' | 'green'
-export const KEYS: Key[] = ['water', 'reuse', 'energy', 'waste', 'green']
+export type Key = 'water' | 'reuse' | 'energy' | 'solar' | 'waste'
+export const KEYS: Key[] = ['water', 'reuse', 'energy', 'solar', 'waste']
+/** Expected yearly output of rooftop solar in Indore, units per kW (installers quote 1,400 to 1,600). */
+export const SOLAR_YIELD = 1450
 
 /** Sources must agree within this share; otherwise the worse reading is used and the site is flagged for inspection. */
 export const TOLERANCE = 0.08
@@ -27,7 +29,7 @@ export const IND: Record<Key, IndicatorDef> = {
     limits: [110, 125, 135, 150],
     primary: 'Municipal water bill and tanker invoices',
     check: 'Payments for the same bills in the society bank statement',
-    why: 'Fresh water is the largest running cost a township can cut, and most of the excess comes from leaks and overflowing tanks.',
+    why: 'Every family pays for the water the township draws. Leaks and overflowing tanks raise that bill, and flat-wise meters cut use by about 15% in one Bengaluru township.',
   },
   reuse: {
     key: 'reuse', name: 'Water reused', short: 'Reuse', unit: '% of water drawn', lowerIsBetter: false,
@@ -37,25 +39,25 @@ export const IND: Record<Key, IndicatorDef> = {
     why: 'Treated water used for flushing and gardens replaces fresh water that would otherwise be bought.',
   },
   energy: {
-    key: 'energy', name: 'Common-area grid energy', short: 'Energy', unit: 'kWh per home per month', lowerIsBetter: true,
+    key: 'energy', name: 'Common-area electricity', short: 'Power', unit: 'units per home a month', lowerIsBetter: true,
     limits: [30, 40, 50, 65],
-    primary: 'Common-area electricity bill, which shows solar export',
+    primary: 'Common-area electricity bill',
     check: 'Payment for the same bill in the society bank statement',
     why: 'Lifts, pumps and lights are paid for by every family through maintenance. The sewage plant has its own meter, so running it never lowers this grade.',
+  },
+  solar: {
+    key: 'solar', name: 'Rooftop solar', short: 'Solar', unit: '% of expected output', lowerIsBetter: false,
+    limits: [90, 80, 70, 55],
+    primary: 'Solar inverter reading',
+    check: 'Solar generation meter reading on the electricity bill',
+    why: 'Solar panels the residents paid for lose output to dust, shade and a tripping inverter. Expected output is the panel rating times about 1,450 units per kW a year in Indore.',
   },
   waste: {
     key: 'waste', name: 'Wet waste composted', short: 'Waste', unit: '% of wet waste', lowerIsBetter: false,
     limits: [80, 65, 50, 30],
     primary: 'Composter weigh log and the collector invoice for waste sent out by weight',
     check: 'Payment for the collector invoice in the society bank statement',
-    why: 'Wet waste sent to landfill produces methane and costs a collection fee per tonne.',
-  },
-  green: {
-    key: 'green', name: 'Green cover', short: 'Green', unit: '% of site area', lowerIsBetter: false,
-    limits: [30, 25, 20, 15],
-    primary: 'Sentinel-2 satellite image, fetched automatically',
-    check: 'A second satellite image from a different date in the same quarter',
-    why: 'Promised parks and tree cover are often paved over after handover. Satellite images are free and nobody at the site can edit them.',
+    why: 'Large townships must process wet waste on site under the Solid Waste Management Rules 2016. This measure shows whether the township meets that duty.',
   },
 }
 
@@ -75,6 +77,7 @@ export interface MonthDocs {
   water?: { municipalKl: number; municipalRs: number; tankerKl: number; tankerRs: number; bankRs: number }
   stp?: { reusedKl: number; labTest: 'pass' | 'fail' | 'none' }
   power?: { importKwh: number; exportKwh: number; stpKwh: number; billRs: number; bankRs: number }
+  solar?: { inverterKwh: number; meterKwh: number }
   waste?: { compostedT: number; sentT: number; invoiceRs: number; bankRs: number }
 }
 
@@ -86,8 +89,8 @@ export interface Township {
   residents: number
   rera: string
   promised: Record<Key, Grade>
-  /** Green cover from two satellite dates, per quarter key like '2026-Q3'. */
-  satellite: Record<string, [number, number]>
+  /** Rooftop solar capacity in kW. Zero means no solar is installed. */
+  solarKw: number
   months: MonthDocs[]
   faults: Fault[]
   sample: true
@@ -117,6 +120,8 @@ export interface Reading {
   flagged: boolean
   missing: string[]
   note: string
+  /** True when the township has no rooftop solar, so this measure does not count. */
+  na?: boolean
 }
 
 export interface QuarterResult {
@@ -145,7 +150,13 @@ function reconcile(key: Key, a: number, b: number) {
 }
 
 export function gradeQuarter(t: Township, quarter: string): QuarterResult {
-  const ms = monthsOfQuarter(quarter)
+  return gradePeriod(t, monthsOfQuarter(quarter), quarter)
+}
+
+/** Grades one month, for the monthly resident report. */
+export const gradeMonth = (t: Township, month: string) => gradePeriod(t, [month], month)
+
+export function gradePeriod(t: Township, ms: string[], quarter: string): QuarterResult {
   const docs = t.months.filter(m => ms.includes(m.month))
   const nDays = docs.reduce((s, d) => s + days(d.month), 0)
   const r = {} as Record<Key, Reading>
@@ -213,27 +224,33 @@ export function gradeQuarter(t: Township, quarter: string): QuarterResult {
         note: x.flagged ? 'The collector was paid for more waste than the invoices show. The lower composting share is used.' : 'Weigh log, invoices and payments agree.' }
     }
   }
-  // Green cover
+  // Rooftop solar
   {
-    const s = t.satellite[quarter]
-    if (!s) r.green = empty('green', [], 'The satellite image for this quarter is fetched after the quarter ends.')
+    if (!t.solarKw) r.solar = { ...empty('solar', [], 'No rooftop solar is installed, so this measure is left out of the grade.'), grade: 'A', na: true }
     else {
-      const x = reconcile('green', s[0], s[1])
-      r.green = { key: 'green', value: x.value, grade: gradeFor('green', x.value), sourceA: s[0], sourceB: s[1], gap: x.gap, flagged: x.flagged, missing: [],
-        note: x.flagged ? 'The two image dates disagree, often because of cloud. The lower cover is used.' : 'Both image dates agree.' }
+      const miss = docs.filter(d => !d.solar).map(d => monthLabel(d.month))
+      if (!docs.length || miss.length) r.solar = empty('solar', miss, 'A missing solar reading scores E until it is uploaded.')
+      else {
+        const expected = t.solarKw * SOLAR_YIELD * nDays / 365
+        const a = docs.reduce((s, d) => s + d.solar!.inverterKwh, 0) / expected * 100
+        const b = docs.reduce((s, d) => s + d.solar!.meterKwh, 0) / expected * 100
+        const x = reconcile('solar', a, b)
+        r.solar = { key: 'solar', value: x.value, grade: gradeFor('solar', x.value), sourceA: a, sourceB: b, gap: x.gap, flagged: x.flagged, missing: [],
+          note: x.flagged ? 'The inverter shows more output than the generation meter. The lower figure is used.' : 'Inverter and generation meter agree.' }
+      }
     }
   }
-  const overall = worstOf(KEYS.map(k => r[k].grade))
-  return { quarter, monthsIn: docs.length, readings: r, overall, weakest: KEYS.filter(k => r[k].grade === overall) }
+  const counted = KEYS.filter(k => !r[k].na)
+  const overall = worstOf(counted.map(k => r[k].grade))
+  return { quarter, monthsIn: docs.length, readings: r, overall, weakest: counted.filter(k => r[k].grade === overall) }
 }
 
 export const quartersOf = (t: Township) => [...new Set(t.months.map(m => quarterOf(m.month)))].sort()
 
-// ---------- Money (illustrative figures, 1,000-home basis) ----------
+// ---------- Money (estimates for a 1,000-home township on Indore municipal water; see the assumption register) ----------
 export const FEE_PER_HOME = 600
-export const BANK_FEE_PER_LOAN = 1200
-export const SAVINGS_PER_HOME = 1990 // ₹19.9 lakh for 1,000 homes, from fixing faults in existing equipment
-export const REPAIR_PER_HOME = 300 // ₹3 lakh one-time for 1,000 homes
+export const BANK_FEE_PER_LOAN = 1200 // proposed price, still to be agreed with a partner bank
+export const SAVINGS_PER_HOME = 1150 // ₹7.3 lakh water + ₹3.1 lakh electricity + ₹1.05 lakh solar, per 1,000 homes
 
 export const rupees = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN')
 export const lakh = (n: number) => '₹' + (n / 1e5).toLocaleString('en-IN', { maximumFractionDigits: 1 }) + ' lakh'

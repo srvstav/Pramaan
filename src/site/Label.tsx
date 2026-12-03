@@ -19,8 +19,9 @@ export default function Label() {
   useEffect(() => { QRCode.toDataURL(publicUrl(id), { margin: 0, width: 240, color: { dark: '#14301f', light: '#fffdf8' } }).then(setQr) }, [id])
   if (!t) return <div className="lbl-wrap"><p>This township has no published grade yet. <Link to="/">Back to Pramaan</Link></p></div>
   const r = gradeQuarter(t, q ?? qs[qs.length - 1])
-  const promised = worstOf(KEYS.map(k => t.promised[k]))
-  const flagged = KEYS.filter(k => r.readings[k].flagged || r.readings[k].missing.length || r.readings[k].value === null)
+  const promised = worstOf(KEYS.filter(k => !r.readings[k].na).map(k => t.promised[k]))
+  const shown = KEYS.filter(k => !r.readings[k].na)
+  const flagged = shown.filter(k => r.readings[k].flagged || r.readings[k].missing.length || r.readings[k].value === null)
   return (
     <div className="lbl-wrap">
       <header className="lbl-nav"><Link to="/" aria-label="Pramaan home"><Logo /></Link><span className="tag">Sample data</span></header>
@@ -46,7 +47,7 @@ export default function Label() {
         {flagged.length > 0 && <div className="lbl-flag"><Icon.flag /><p>{flagged.map(k => `${IND[k].name}: ${r.readings[k].note}`).join(' ')} An inspection is scheduled.</p></div>}
 
         <ul className="lbl-list">
-          {KEYS.map(k => { const x = r.readings[k]; return (
+          {shown.map(k => { const x = r.readings[k]; return (
             <li key={k}>
               <span className="lbl-i"><IndIcon k={k} /></span>
               <div className="lbl-name"><b>{IND[k].name}</b><span className="muted small">{x.value === null ? 'Document missing' : <><span className="mono">{fmt(x.value, 1)}</span> {IND[k].unit}</>}</span></div>
@@ -58,7 +59,7 @@ export default function Label() {
         <section className="lbl-foot">
           <div>
             <h2>How this grade was checked</h2>
-            <p className="muted">Each figure comes from the township's own bills and is matched to its payment in the society bank statement. Green cover comes from two Sentinel-2 satellite images. When two sources differ by more than 8%, the worse figure is used. A missing document scores E.</p>
+            <p className="muted">Each figure comes from the township’s own bills and logs, and a second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When two records differ by more than 8%, the worse figure is used. A document still to be uploaded scores E.</p>
           </div>
           {qr && <figure><img src={qr} width={120} height={120} alt="QR code linking to this label" /><figcaption className="small muted">Scan to open this label</figcaption></figure>}
         </section>

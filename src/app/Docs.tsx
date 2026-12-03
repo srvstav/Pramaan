@@ -4,7 +4,7 @@ import { TOLERANCE, fmt, rupees } from '../lib/model'
 import { extractText, parseBill, type BillKind } from '../lib/reader'
 import { Icon } from '../ui/bits'
 
-type DocKey = 'water' | 'stp' | 'power' | 'waste'
+type DocKey = 'water' | 'stp' | 'power' | 'solar' | 'waste'
 interface Field { name: string; label: string; unit: string }
 interface Source { label: string; kind: BillKind; map: Record<string, string>; fields: Field[] }
 
@@ -39,6 +39,15 @@ export const DOCS: { key: DocKey; ind: Key; title: string; needs: string; source
     check: m => agree(m.power!.billRs, m.power!.bankRs),
   },
   {
+    key: 'solar', ind: 'solar', title: 'Solar readings', needs: 'Inverter reading and the solar generation meter reading',
+    sources: [
+      { label: 'Solar inverter', kind: 'solar', map: { kwh: 'inverterKwh' }, fields: [{ name: 'inverterKwh', label: 'Units produced this month', unit: 'kWh' }] },
+      { label: 'Solar generation meter', kind: 'solar', map: { kwh: 'meterKwh' }, fields: [{ name: 'meterKwh', label: 'Units on the generation meter', unit: 'kWh' }] },
+    ],
+    summary: m => `${fmt(m.solar!.inverterKwh)} units produced`,
+    check: m => { const g = gap(m.solar!.inverterKwh, m.solar!.meterKwh); return { ok: g <= TOLERANCE, text: g <= TOLERANCE ? 'Meter matches the inverter' : `Meter shows ${fmt(m.solar!.meterKwh)} units` } },
+  },
+  {
     key: 'waste', ind: 'waste', title: 'Wet waste records', needs: 'Composter weigh log, collector invoice and the bank statement',
     sources: [
       { label: 'Composter weigh log', kind: 'waste', map: { t: 'compostedT' }, fields: [{ name: 'compostedT', label: 'Wet waste composted', unit: 't' }] },
@@ -49,6 +58,7 @@ export const DOCS: { key: DocKey; ind: Key; title: string; needs: string; source
     check: m => agree(m.waste!.invoiceRs, m.waste!.bankRs),
   },
 ]
+export const docsFor = (t: { solarKw: number }) => DOCS.filter(d => d.key !== 'solar' || t.solarKw > 0)
 export const docDone = (m: MonthDocs | undefined, k: DocKey) => !!m?.[k]
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {

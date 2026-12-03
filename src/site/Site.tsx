@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FEE_PER_HOME, REPAIR_PER_HOME, SAVINGS_PER_HOME, gradeQuarter, quartersOf, quarterLabel, KEYS, IND, lakh, rupees } from '../lib/model'
+import { FEE_PER_HOME, SAVINGS_PER_HOME, gradeQuarter, quartersOf, quarterLabel, KEYS, IND, lakh, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
 import { G, Icon, IndIcon, Logo } from '../ui/bits'
 import './site.css'
@@ -30,12 +30,12 @@ function HeroLabel() {
 
 function Calculator() {
   const [homes, setHomes] = useState(1000)
-  const save = homes * SAVINGS_PER_HOME, fee = homes * FEE_PER_HOME, net = save - fee, rep = homes * REPAIR_PER_HOME
+  const save = homes * SAVINGS_PER_HOME, fee = homes * FEE_PER_HOME, net = save - fee
   return (
     <section className="calc wrap" id="money">
       <div className="calc-l">
         <h2 className="h2">What a township saves</h2>
-        <p className="lead">Most townships pay for water and electricity they lose to faults in equipment they already own. Pramaan finds those faults from the monthly bills, and the inspection locates them.</p>
+        <p className="lead">Families pay for their township’s water and electricity through maintenance. Pramaan reads the monthly bills, finds where that money is lost, and shows the committee what to fix first.</p>
         <label className="calc-in">
           <span>Homes in the township <b className="mono">{homes.toLocaleString('en-IN')}</b></span>
           <input type="range" min={200} max={3000} step={50} value={homes} onChange={e => setHomes(+e.target.value)} />
@@ -45,11 +45,10 @@ function Calculator() {
         <div className="big mono">{lakh(net).replace(' lakh', '')}<small>lakh</small></div>
         <p className="big-sub">a year left with the residents after Pramaan's fee, which is {rupees(net / homes)} for each home.</p>
         <dl className="ledger">
-          <div><dt>Saved by fixing faults</dt><dd className="mono">{lakh(save)}</dd></div>
+          <div><dt>Water, electricity and solar saved</dt><dd className="mono">{lakh(save)}</dd></div>
           <div><dt>Pramaan fee at {rupees(FEE_PER_HOME)} a home</dt><dd className="mono">−{lakh(fee)}</dd></div>
-          <div><dt>One-time repairs in the first year</dt><dd className="mono">−{lakh(rep)}</dd></div>
         </dl>
-        <p className="note">This is an illustrative estimate from typical fault rates. A real township's figure comes from its own bills in the first quarter.</p>
+        <p className="note">Estimate for a township on Indore municipal water: 15% less water with flat-wise meters at ₹24.70 per kL, 10% less common-area electricity at ₹7.24 per unit, and 10% more solar output from cleaning. Meter and repair costs come from vendor quotes, and a township’s real figure comes from its own bills.</p>
       </div>
     </section>
   )
@@ -64,18 +63,18 @@ export default function Site() {
       <header className="nav wrap">
         <Link to="/" aria-label="Pramaan home"><Logo /></Link>
         <nav className="nav-links">
-          <a href="#how">How a grade is made</a><a href="#who">Who gains</a><a href="#lookup">Look up a township</a>
+          <a href="#how">How it works</a><a href="#who">Who gains</a><a href="#lookup">Look up a township</a><Link to="/home">Resident app</Link>
         </nav>
         <Link to="/app" className="btn btn-ink btn-sm">Committee app</Link>
       </header>
 
       <section className="hero wrap">
         <div className="hero-copy">
-          <h1 className="h1">Know whether your township keeps its <mark>green promises</mark>.</h1>
-          <p className="lead">Pramaan grades housing townships every quarter on water, energy, waste and green cover. The grade comes from bills the township already pays, checked against its bank statement and a satellite image, and it is shown next to the grade the builder promised.</p>
+          <h1 className="h1">See where your township’s <mark>maintenance money</mark> goes.</h1>
+          <p className="lead">Pramaan reads the bills a township already pays, checks each one against the bank statement, and sends every home the same monthly report on water, electricity, solar and waste, in the app and on WhatsApp.</p>
           <div className="row">
-            <a href="#lookup" className="btn btn-lime">Look up a township</a>
-            <a href="#how" className="btn btn-line">How a grade is made</a>
+            <Link to="/r/narmada-greens" className="btn btn-lime">See a sample resident report</Link>
+            <a href="#how" className="btn btn-line">How it works</a>
           </div>
         </div>
         <div className="collage" aria-hidden={false}>
@@ -95,11 +94,11 @@ export default function Site() {
       <Calculator />
 
       <section className="how wrap" id="how">
-        <h2 className="h2">How a grade is made</h2>
+        <h2 className="h2">How it works</h2>
         <ol className="steps">
-          <li><span className="step-n mono">1</span><h3>The township uploads its bills</h3><p>Each month the accounts person uploads the water bill, tanker invoices, electricity bill, sewage plant report and waste invoices, along with the bank statement. It takes about ten minutes, and the app reads the figures from each file.</p></li>
-          <li><span className="step-n mono">2</span><h3>Every figure is checked twice</h3><p>Each bill is matched to its payment in the bank statement, and green cover is read from two satellite images. When two sources differ by more than 8%, the worse figure counts and the site is inspected.</p></li>
-          <li><span className="step-n mono">3</span><h3>The weakest indicator sets the grade</h3><p>Each of the five indicators gets a grade from A to E, and the township's grade is the lowest of the five. A missing document scores E, so hiding a bad month never helps.</p></li>
+          <li><span className="step-n mono">1</span><h3>The township uploads its bills</h3><p>Each month the facility manager uploads the water bill, tanker invoices, electricity bill, sewage plant report, solar readings and waste invoices, along with the bank statement. The app reads the figures from each file.</p></li>
+          <li><span className="step-n mono">2</span><h3>Every figure is checked twice</h3><p>Each bill is matched with its payment in the bank statement, the sewage plant report with the pollution board lab test, and the inverter with the solar generation meter. When two records differ by more than 8%, the worse figure counts and the site is inspected.</p></li>
+          <li><span className="step-n mono">3</span><h3>Every home gets the same report</h3><p>Each of the five measures gets a grade from A to E, and the lowest sets the township’s grade. Pramaan sends the report to every home at once, where any resident can open the evidence behind a number or ask for an inspection.</p></li>
         </ol>
         <div className="inds">
           {KEYS.map(k => <div key={k} className="ind"><span className="ind-i"><IndIcon k={k} /></span><div><b>{IND[k].name}</b><p className="small muted">{IND[k].primary}. Checked against {IND[k].check.charAt(0).toLowerCase() + IND[k].check.slice(1)}.</p></div></div>)}
@@ -109,10 +108,10 @@ export default function Site() {
       <section className="who wrap" id="who">
         <h2 className="h2">Who gains what</h2>
         <div className="who-grid">
-          <article><span className="tag tag-ok">Money</span><h3>Residents</h3><p>Maintenance costs fall by about {rupees(SAVINGS_PER_HOME - FEE_PER_HOME)} per home a year after the fee, because faults found in the bills get fixed.</p></article>
-          <article><span className="tag">Information</span><h3>Home buyers</h3><p>Buyers see the measured grade beside the promised grade before they pay. Where a bank offers a lower green home loan rate, an 8.30% rate instead of 8.50% on an ₹80 lakh, 20-year loan saves about ₹1,010 a month.</p></article>
-          <article><span className="tag tag-ok">Money</span><h3>Banks</h3><p>RBI's 2023 green-deposit framework requires independent verification of how green funds are used. Pramaan's grade provides it for {rupees(1200)} per loan a year.</p></article>
-          <article><span className="tag tag-ok">Environment</span><h3>The city</h3><p>A 1,000-home township that fixes its faults avoids about 92 tonnes of CO₂e a year and draws about 14,600 kilolitres less water. Both figures are illustrative.</p></article>
+          <article><span className="tag tag-ok">Money</span><h3>Residents</h3><p>Each home keeps an estimated {rupees(SAVINGS_PER_HOME - FEE_PER_HOME)} a year after the fee, and sees every month where its maintenance money goes.</p></article>
+          <article><span className="tag">Information</span><h3>Home buyers</h3><p>Buyers see a township’s measured grade and its history before they pay.</p></article>
+          <article><span className="tag tag-ok">Money</span><h3>Banks</h3><p>RBI’s 2023 green deposit framework requires third-party verification of how green funds are used. Pramaan proposes to provide it for {rupees(1200)} per green home loan a year.</p></article>
+          <article><span className="tag tag-ok">Environment</span><h3>The city</h3><p>A 1,000-home township saves an estimated 29,600 kilolitres of water and 42 tonnes of CO₂ a year, using the Central Electricity Authority’s factor of 0.727 kg per unit.</p></article>
         </div>
       </section>
 

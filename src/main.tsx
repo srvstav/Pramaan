@@ -6,6 +6,8 @@ import './styles.css'
 import Site from './site/Site'
 import Label from './site/Label'
 import CommitteeApp from './app/CommitteeApp'
+import ResidentApp from './resident/ResidentApp'
+import Report from './resident/Report'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
@@ -17,9 +19,11 @@ createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <ScrollTop />
       <Routes>
-        <Route path="/" element={native ? <Navigate to="/app" replace /> : <Site />} />
+        <Route path="/" element={native ? <Navigate to="/home" replace /> : <Site />} />
         <Route path="/t/:id" element={<Label />} />
         <Route path="/app/*" element={<CommitteeApp />} />
+        <Route path="/home/*" element={<ResidentApp />} />
+        <Route path="/r/:id/:month?" element={<Report />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

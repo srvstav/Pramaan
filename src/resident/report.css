@@ -1,0 +1,26 @@
+.rp-head h1 { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+.rp-head p { margin-top: 4px; font-size: 15px; }
+.rp-grade { display: flex; align-items: center; gap: 14px; }
+.rp-grade b { display: block; font-size: 20px; font-weight: 500; }
+.rp-grade span { font-size: 14px; color: #b4c6b8; }
+.rp-hero .hc-now b { color: var(--paper); font-size: 16px; }
+.money b { color: var(--ink); font-weight: 600; }
+.rp-list li + li { border-top: 1px solid var(--line); }
+.rp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; text-align: left; border: 0; background: transparent; cursor: pointer; color: inherit; font: inherit; transition: background-color 160ms var(--ease); }
+.rp-row:active { background: var(--paper); }
+.rp-chev { flex: none; color: var(--ink-3); display: grid; transition: transform 200ms var(--ease); }
+.rp-list li.open .rp-chev { transform: rotate(90deg); }
+.rp-miss { color: var(--gE); }
+.rp-ev { display: grid; gap: 12px; padding: 4px 14px 18px; animation: rp-in 220ms var(--ease) both; }
+.rp-ev .srcs > div { background: var(--paper); }
+.rp-ev .tag { justify-self: start; }
+.rp-wait { padding: 12px 14px; border-radius: 14px; background: #fbe9e6; color: #7a2018; }
+.rp-doubt { justify-self: start; }
+.rp-how p { font-size: 15px; line-height: 1.55; }
+@keyframes rp-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .rp-ev { animation: none; } }
+
+/* committee report tab */
+.rp-preview { border-radius: 26px; border: 1px solid var(--line); background: var(--card); padding: 16px; display: grid; gap: 12px; }
+.wa-bubble { white-space: pre-wrap; font-size: 14px; line-height: 1.45; background: #dcf8c6; color: #1b2a1f; padding: 14px 16px; border-radius: 4px 18px 18px 18px; }
+.btn-wa { background: #1f7a4d; color: #fff; }

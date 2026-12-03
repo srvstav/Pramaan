@@ -6,7 +6,8 @@ import { FEE_PER_HOME, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeQuarter, lakh, 
 import { store, useTownship, useTownships } from '../lib/store'
 import { G, Icon, IndIcon, Scale } from '../ui/bits'
 import { publicUrl } from '../site/Label'
-import { Sheet, DocForm, DOCS, docDone } from './Docs'
+import { latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
+import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
 import './app.css'
 
 const CUR = 'pramaan.current'
@@ -41,7 +42,7 @@ export default function CommitteeApp() {
           <NavLink end to="/app"><Icon.home /><span>Home</span></NavLink>
           <NavLink to="/app/bills"><Icon.bills /><span>Bills</span></NavLink>
           <NavLink to="/app/faults"><Icon.tool /><span>Faults</span></NavLink>
-          <NavLink to="/app/share"><Icon.label /><span>Label</span></NavLink>
+          <NavLink to="/app/share"><Icon.report /><span>Report</span></NavLink>
         </nav>
       </div>
     </div>
@@ -59,7 +60,7 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
   const pq = published(t)
   const pr = gradeQuarter(t, pq)
   const cur = gradeQuarter(t, open.quarter)
-  const todo = open.months.flatMap(m => DOCS.filter(d => !docDone(t.months.find(x => x.month === m), d.key)).map(d => ({ m, d })))
+  const todo = open.months.flatMap(m => docsFor(t).filter(d => !docDone(t.months.find(x => x.month === m), d.key)).map(d => ({ m, d })))
   const promised = worstOf(KEYS.map(k => t.promised[k]))
   const openFaults = t.faults.filter(f => !f.fixed)
   const weak = pr.weakest[0]
@@ -125,22 +126,23 @@ function Bills({ t }: { t: Township }) {
   const open = openMonths()
   const prevQ = quartersOf(t).filter(q => q < open.quarter).slice(-1)
   const months = [...(prevQ.length ? monthsOfQuarter(prevQ[0]) : []), ...open.months]
-  const firstTodo = open.months.find(m => DOCS.some(d => !docDone(t.months.find(x => x.month === m), d.key)))
+  const firstTodo = open.months.find(m => docsFor(t).some(d => !docDone(t.months.find(x => x.month === m), d.key)))
   const [m, setM] = useState(firstTodo ?? open.last)
   const [edit, setEdit] = useState<typeof DOCS[number]['key'] | null>(null)
   const rec = t.months.find(x => x.month === m)
-  const done = DOCS.filter(d => docDone(rec, d.key)).length
+  const list = docsFor(t)
+  const done = list.filter(d => docDone(rec, d.key)).length
   return (
     <main className="screen">
       <Top title="Bills" />
       <div className="chips" role="tablist">
-        {months.map(x => { const r = t.months.find(y => y.month === x); const n = DOCS.filter(d => docDone(r, d.key)).length; return (
-          <button key={x} role="tab" aria-selected={x === m} className={x === m ? 'on' : ''} ref={x === m ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined} onClick={() => setM(x)}>{monthLabel(x)}<span className={`dot ${n === 4 ? 'ok' : ''}`} /></button>) })}
+        {months.map(x => { const r = t.months.find(y => y.month === x); const n = list.filter(d => docDone(r, d.key)).length; return (
+          <button key={x} role="tab" aria-selected={x === m} className={x === m ? 'on' : ''} ref={x === m ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined} onClick={() => setM(x)}>{monthLabel(x)}<span className={`dot ${n === list.length ? 'ok' : ''}`} /></button>) })}
       </div>
-      <div className="progress" aria-label={`${done} of 4 uploaded`}><span style={{ transform: `scaleX(${done / 4})` }} /></div>
-      <p className="muted small">{done} of 4 documents uploaded for {monthLabel(m)}. Each one is matched to its payment in the bank statement.</p>
+      <div className="progress" aria-label={`${done} of ${list.length} uploaded`}><span style={{ transform: `scaleX(${done / list.length})` }} /></div>
+      <p className="muted small">{done} of {list.length} documents uploaded for {monthLabel(m)}. Each one is matched with a second record from another party.</p>
       <ul className="docs">
-        {DOCS.map(d => { const ok = docDone(rec, d.key); const chk = ok ? d.check(rec!) : null; return (
+        {list.map(d => { const ok = docDone(rec, d.key); const chk = ok ? d.check(rec!) : null; return (
           <li key={d.key}><button onClick={() => setEdit(d.key)}>
             <span className="li-i"><IndIcon k={d.ind} /></span>
             <span className="li-t"><b>{d.title}</b><span>{ok ? d.summary(rec!) : d.needs}</span>
@@ -195,8 +197,15 @@ function Share({ t }: { t: Township }) {
   }
   return (
     <main className="screen">
-      <Top title="Public label" />
-      <p className="muted">Residents and buyers can open this label. Print the QR code for the society notice board and the sales office.</p>
+      <Top title="Resident report" />
+      <p className="muted">Pramaan sends this report to every home on the 5th of each month. Share it in the society WhatsApp group as well.</p>
+      <div className="rp-preview">
+        <div className="wa-bubble">{whatsappText(t, latestMonth(t)!)}</div>
+        <a className="btn btn-wa btn-block" href={whatsappLink(whatsappText(t, latestMonth(t)!))} target="_blank" rel="noreferrer"><Icon.wa />Send on WhatsApp</a>
+        <Link className="btn btn-line btn-block" to={reportUrl(t.id, latestMonth(t)!).split('#')[1]}>Open the resident report</Link>
+      </div>
+      <h2 className="sec">Public label for buyers</h2>
+      <p className="muted">Print the QR code for the society notice board and the sales office.</p>
       <div className="share-card">
         <div className="sc-top"><b>{t.name}</b><span className="muted small">{quarterLabel(pq)}</span></div>
         <div className="sc-g"><G g={worstOf(KEYS.map(k => t.promised[k]))} size="lg" ghost /><G g={r.overall} size="lg" /></div>
@@ -221,8 +230,8 @@ function Detail({ t }: { t: Township }) {
   const faults = tm.faults.filter(f => f.key === key)
   if (!x) return null
   const vs = [...hist.map(h => h.r.value ?? 0), ...d.limits]; const lo = Math.min(...vs) * 0.85, hi = Math.max(...vs)
-  const srcA = key === 'green' ? 'Satellite image, first date' : 'Bills uploaded'
-  const srcB = key === 'green' ? 'Satellite image, second date' : key === 'reuse' ? 'Months that passed the lab test' : 'Bank statement payments'
+  const srcA = key === 'solar' ? 'Inverter' : key === 'reuse' ? 'Operator report' : 'Bills uploaded'
+  const srcB = key === 'solar' ? 'Generation meter' : key === 'reuse' ? 'Months that passed the lab test' : 'Bank statement payments'
   return (
     <main className="screen">
       <Top title={d.name} back />

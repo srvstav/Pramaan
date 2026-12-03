@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { MonthDocs, Township } from './model'
 import { sampleTownships } from './sample'
 
-const KEY = 'pramaan.v1'
+const KEY = 'pramaan.v2'
 let state: Township[] = load()
 const subs = new Set<() => void>()
 
