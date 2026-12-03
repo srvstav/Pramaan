@@ -1,35 +1,38 @@
-@import '@fontsource/mukta/300.css';
-@import '@fontsource/mukta/400.css';
-@import '@fontsource/mukta/500.css';
-@import '@fontsource/mukta/600.css';
+@import '@fontsource-variable/inter';
 @import '@fontsource/tiro-devanagari-hindi/400.css';
 
 :root {
   color-scheme: light;
-  --paper: #f3f0e6;
-  --card: #fffdf8;
-  --ink: #14301f;
-  --ink-2: #4b5d51;
-  --ink-3: #7d8a80;
-  --line: #e0dacb;
-  --line-2: #cfc8b6;
-  --lime: #dcea5a;
-  --lime-ink: #283400;
-  --sun: #f0c233;
-  --sky: #a8bccb;
-  --forest: #173825;
-  --forest-2: #1f4a31;
-  --gA: #1a7742; --gB: #5fa544; --gC: #c99b00; --gD: #da7420; --gE: #c3342a;
+  /* Pistachio palette: #96CCA8 #C5EDC8 #D9EEDB #FFFEF1 #FFF9E6 #F9FCF7 */
+  --pista: #96cca8;
+  --pista-2: #c5edc8;
+  --mint: #d9eedb;
+  --ivory: #fffef1;
+  --cream: #fff9e6;
+  --paper: #f9fcf7;
+  --card: #ffffff;
+  --ink: #12301f;
+  --ink-2: #4a5f52;
+  --ink-3: #7b8c81;
+  --line: #e3ede1;
+  --line-2: #cbdcc8;
+  --lime: #c5edc8;
+  --lime-ink: #12301f;
+  --sun: #fff1bf;
+  --sky: #d9eedb;
+  --forest: #12301f;
+  --forest-2: #1d4430;
+  --gA: #1d8049; --gB: #5ea84a; --gC: #c99b00; --gD: #db7424; --gE: #c9382d;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   --r: 20px;
-  --sans: 'Mukta', 'Tiro Devanagari Hindi', system-ui, sans-serif;
-  --mono: 'Mukta', system-ui, sans-serif;
+  --sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, 'Inter Variable', Arial, 'Tiro Devanagari Hindi', sans-serif;
+  --mono: var(--sans);
   --deva: 'Tiro Devanagari Hindi', serif;
 }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
-body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--sans); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
 img, svg { display: block; }
@@ -41,14 +44,14 @@ img, svg { display: block; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent; font-weight: 500; font-size: 16px; text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: transform 160ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease); }
 .btn:active { transform: scale(0.97); }
-.btn-lime { background: var(--lime); color: var(--lime-ink); }
+.btn-lime { background: var(--pista); color: var(--ink); }
 .btn-ink { background: var(--ink); color: var(--paper); }
 .btn-line { border-color: var(--line-2); background: transparent; }
 .btn-sm { height: 38px; padding: 0 16px; font-size: 15px; }
 .btn-block { width: 100%; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
-  .btn-lime:hover { background: #d1e047; }
+  .btn-lime:hover { background: #86c19a; }
   .btn-ink:hover { background: #0e2416; }
   .btn-line:hover { border-color: var(--ink); }
 }
@@ -60,7 +63,7 @@ img, svg { display: block; }
 .g-A { background: var(--gA); } .g-B { background: var(--gB); } .g-C { background: var(--gC); } .g-D { background: var(--gD); } .g-E { background: var(--gE); }
 .g-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 
-.tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #ebe6d6; color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--mint); color: var(--ink-2); font-size: 13px; font-weight: 500; }
 .tag-warn { background: #f8e3dc; color: #8a2a1f; }
 .tag-ok { background: #dfeedd; color: #1d5a33; }
 .muted { color: var(--ink-2); }

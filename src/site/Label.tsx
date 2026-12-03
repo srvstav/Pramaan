@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { IND, KEYS, fmt, gradeQuarter, quarterLabel, quartersOf, worstOf } from '../lib/model'
 import { useTownship } from '../lib/store'
+import { explainGrade } from '../lib/report'
 import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
 import './label.css'
 
@@ -40,7 +41,7 @@ export default function Label() {
           <div><span>Builder promised at RERA registration</span><G g={promised} size="xl" ghost /></div>
           <div><span>Measured in {quarterLabel(r.quarter)}</span><G g={r.overall} size="xl" /></div>
           <p className="lbl-why">
-            {r.overall === promised ? `${t.name} meets the grade its builder promised.` : `The grade is ${r.overall} because ${r.weakest.map(k => IND[k].name.toLowerCase()).join(' and ')} ${r.weakest.length > 1 ? 'score' : 'scores'} ${r.overall}, and the lowest indicator sets the grade.`}
+            {r.overall === promised ? `${t.name} meets the grade its builder promised. ` : ''}{explainGrade(r)}
           </p>
         </section>
 

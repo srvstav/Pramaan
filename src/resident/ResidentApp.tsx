@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import type { Grade, Key, Township } from '../lib/model'
 import { GRADES, IND, monthLabel, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
-import { latestMonth, monthReport, roundRs, sentOn, whatsappLink, whatsappText } from '../lib/report'
+import { latestCompleteMonth, monthReport, roundRs, sentOn, whatsappLink, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon } from '../ui/bits'
 import { Body } from './Report'
 import { tap } from '../native'
@@ -41,8 +41,8 @@ export default function ResidentApp() {
 
 function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: Township[] }) {
   const months = t.months.map(m => m.month)
-  const [m, setM] = useState(latestMonth(t)!)
-  const month = months.includes(m) ? m : latestMonth(t)!
+  const [m, setM] = useState(latestCompleteMonth(t)!)
+  const month = months.includes(m) ? m : latestCompleteMonth(t)!
   const x = monthReport(t, month)
   const share = whatsappLink(whatsappText(t, month))
   return (
@@ -72,6 +72,7 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
           <div className="ra-sum-t">
             <span className="muted small">Sent to every home on {sentOn(month)}</span>
             <b>Overall grade {x.overall}</b>
+            <span className="ra-score">Score {Math.round(x.score.score)} out of 100</span>
             {x.openFaults > 0
               ? <span><span className="mono ra-loss">{roundRs(x.lostMonth)}</span> estimated loss this month, about {rupees(x.lostPerHome)} for your home</span>
               : <span>No open faults this month.</span>}
@@ -86,8 +87,8 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
   )
 }
 
-/** Five arcs, one per measure, coloured by grade. The letter in the middle is the lowest grade. */
-function Ring({ keys, grades, overall }: { keys: Key[]; grades: Grade[]; overall: Grade }) {
+/** Five arcs, one per measure, coloured by grade. The letter in the middle is the overall grade. */
+export function Ring({ keys, grades, overall }: { keys: Key[]; grades: Grade[]; overall: Grade }) {
   const n = keys.length, r = 46, c = 2 * Math.PI * r, gap = 6
   const seg = c / n - gap
   return (
@@ -172,7 +173,7 @@ function About() {
       <ol className="ra-steps">
         <li><b>The township uploads its bills.</b><span>Every month the facility manager uploads the water, electricity and waste bills, the sewage plant report and the solar readings.</span></li>
         <li><b>Each figure is checked against a second record.</b><span>Bills are matched with payments in the society bank statement. Sewage plant figures are matched with the pollution board lab test, and solar figures with the generation meter.</span></li>
-        <li><b>Each measure gets a grade from A to E.</b><span>The overall grade is the lowest of the five. A document that is still to be uploaded scores E.</span></li>
+        <li><b>Each measure gets a grade from A to E.</b><span>The overall grade is a weighted score. Water drawn and water reused count most, because they affect families’ money and health the most. Serious failures hold the grade down: treated water that fails its lab test keeps a township at D, and an A needs every measure at C or better. A document that is still to be uploaded scores zero.</span></li>
         <li><b>Every home receives the same report.</b><span>Pramaan sends it directly to all homes at once, in this app and on WhatsApp. Tap any number to see where it came from, and tap “I doubt this” to ask for an inspection.</span></li>
       </ol>
       <h2 className="sec">The grade limits</h2>

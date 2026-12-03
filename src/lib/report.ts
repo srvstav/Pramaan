@@ -1,6 +1,6 @@
 // The monthly resident report. Pramaan sends the same report to every home, in the app and on WhatsApp.
 import { Capacitor } from '@capacitor/core'
-import type { Key, Township } from './model'
+import type { Key, QuarterResult, Township } from './model'
 import { IND, KEYS, fmt, gradeMonth, monthLabel, rupees } from './model'
 
 /** The document behind each measure, as stored in a month's record. */
@@ -8,7 +8,7 @@ export const DOC_OF: Record<Key, 'water' | 'stp' | 'power' | 'solar' | 'waste'> 
 
 const SHORT_UNIT: Record<Key, string> = {
   water: 'L per person a day',
-  reuse: '% of water reused',
+  reuse: '% reused',
   energy: 'units per home',
   solar: '% of expected output',
   waste: '% composted on site',
@@ -22,6 +22,11 @@ const MISSING: Record<Key, string> = {
 }
 
 export const latestMonth = (t: Township) => t.months[t.months.length - 1]?.month
+/** The latest month with every document in, for showcase views. */
+export function latestCompleteMonth(t: Township) {
+  for (let i = t.months.length - 1; i >= 0; i--) { const m = t.months[i].month; if (!monthReport(t, m).missing.length) return m }
+  return latestMonth(t)
+}
 export function prevMonth(ym: string) {
   const [y, m] = ym.split('-').map(Number)
   return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
@@ -33,6 +38,16 @@ export function sentOn(ym: string) {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 }
 
+/** One plain sentence on why a period got its grade. */
+export function explainGrade(r: QuarterResult) {
+  const sc = Math.round(r.score.score)
+  const cap = r.score.caps.find(c => c.grade === r.overall)
+  if (cap) return `The weighted score is ${sc} out of 100, which is a ${r.score.averageGrade}. The grade is held at ${r.overall}: ${cap.reason.charAt(0).toLowerCase() + cap.reason.slice(1)}`
+  const k = r.score.drags[0]
+  const miss = r.readings[k].value === null
+  return `The weighted score is ${sc} out of 100, which is grade ${r.overall}. ${IND[k].name} costs the most points${miss ? ', because its document is still to be uploaded' : ''}.`
+}
+
 export function monthReport(t: Township, month: string) {
   const r = gradeMonth(t, month)
   const rec = t.months.find(m => m.month === month)
@@ -41,7 +56,7 @@ export function monthReport(t: Township, month: string) {
   const openFaults = t.faults.filter(f => !f.fixed)
   const lostMonth = openFaults.reduce((s, f) => s + f.rupeesPerYear, 0) / 12
   return {
-    month, rec, readings: r.readings, overall: r.overall, weakest: r.weakest, keys, missing,
+    month, rec, readings: r.readings, overall: r.overall, weakest: r.weakest, keys, missing, score: r.score, why: explainGrade(r),
     openFaults: openFaults.length, fixedFaults: t.faults.length - openFaults.length,
     lostMonth, lostPerHome: lostMonth / t.homes,
   }

@@ -2,7 +2,7 @@
 .rp-head p { margin-top: 4px; font-size: 15px; }
 .rp-grade { display: flex; align-items: center; gap: 14px; }
 .rp-grade b { display: block; font-size: 20px; font-weight: 500; }
-.rp-grade span { font-size: 14px; color: #b4c6b8; }
+.rp-grade div span { font-size: 14px; color: #b4c6b8; }
 .rp-hero .hc-now b { color: var(--paper); font-size: 16px; }
 .money b { color: var(--ink); font-weight: 600; }
 .rp-list li + li { border-top: 1px solid var(--line); }
@@ -24,3 +24,20 @@
 .rp-preview { border-radius: 26px; border: 1px solid var(--line); background: var(--card); padding: 16px; display: grid; gap: 12px; }
 .wa-bubble { white-space: pre-wrap; font-size: 14px; line-height: 1.45; background: #dcf8c6; color: #1b2a1f; padding: 14px 16px; border-radius: 4px 18px 18px 18px; }
 .btn-wa { background: #1f7a4d; color: #fff; }
+
+.rp-mix { display: grid; gap: 14px; padding: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.rp-mix ul { list-style: none; padding: 0; display: grid; gap: 14px; }
+.rp-mix li { display: grid; grid-template-columns: 1fr 34px; gap: 6px 12px; align-items: center; }
+.rp-mix-n { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 500; }
+.rp-mix-n small { white-space: nowrap; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.rp-mix-bar { grid-column: 1; height: 8px; border-radius: 6px; background: var(--mint); overflow: hidden; }
+.rp-mix-bar i { display: block; height: 100%; border-radius: 6px; transform-origin: left; animation: rp-grow 900ms var(--ease) both; }
+.rp-mix-bar i.ring-A { background: var(--gA); } .rp-mix-bar i.ring-B { background: var(--gB); } .rp-mix-bar i.ring-C { background: var(--gC); } .rp-mix-bar i.ring-D { background: var(--gD); } .rp-mix-bar i.ring-E { background: var(--gE); }
+.rp-mix b { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: 18px; font-weight: 600; }
+.rp-cap { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fbe9e6; color: #7a2018; }
+.rp-cap svg { flex: none; margin-top: 2px; }
+.rp-faults li { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.rp-faults li + li { border-top: 1px solid var(--line); }
+.rp-faults .tag { flex: none; white-space: nowrap; }
+@keyframes rp-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .rp-mix-bar i { animation: none; } }

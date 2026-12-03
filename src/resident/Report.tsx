@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
 import { IND, TOLERANCE, fmt, gradeMonth, monthLabel, rupees } from '../lib/model'
 import { useTownship } from '../lib/store'
-import { DOC_OF, DOUBTS_FOR_INSPECTION, doubtId, getDoubt, latestMonth, lineFor, monthReport, prevMonth, roundRs, sentOn, toggleDoubt } from '../lib/report'
+import { DOC_OF, DOUBTS_FOR_INSPECTION, doubtId, getDoubt, latestCompleteMonth, lineFor, monthReport, prevMonth, roundRs, sentOn, toggleDoubt } from '../lib/report'
 import { DOCS } from '../app/Docs'
 import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
 import { tap } from '../native'
@@ -16,7 +16,7 @@ export default function Report() {
   const nav = useNavigate()
   if (!t) return <div className="app"><main className="screen"><p>This township has no report yet. <Link to="/">Back to Pramaan</Link></p></main></div>
   const months = t.months.map(m => m.month)
-  const m = month && months.includes(month) ? month : latestMonth(t)!
+  const m = month && months.includes(month) ? month : latestCompleteMonth(t)!
   return (
     <div className="app">
       <div className="app-col">
@@ -47,12 +47,8 @@ export function Body({ t, m }: { t: Township; m: string }) {
       </section>
 
       <section className="hero-card rp-hero">
-        <div className="rp-grade"><G g={x.overall} size="lg" /><div><b>Overall grade {x.overall}</b><span>The lowest of the {x.keys.length} measures sets it.</span></div></div>
-        <p className="hc-why">
-          {x.missing.length
-            ? `${x.missing.map(k => IND[k].name).join(' and ')} ${x.missing.length === 1 ? 'scores' : 'score'} E because ${x.missing.length === 1 ? 'its document has' : 'their documents have'} yet to be uploaded. The grade rises as soon as ${x.missing.length === 1 ? 'it arrives' : 'they arrive'}.`
-            : `${x.weakest.map(k => IND[k].name).join(' and ')} ${x.weakest.length === 1 ? 'sets' : 'set'} the grade this month.`}
-        </p>
+        <div className="rp-grade"><G g={x.overall} size="lg" /><div><b>Overall grade {x.overall}</b><span>Score {Math.round(x.score.score)} out of 100</span></div></div>
+        <p className="hc-why">{x.why}</p>
         <div className="hc-now"><span>Documents uploaded</span><b className="mono">{uploaded} of {x.keys.length}</b></div>
       </section>
 
@@ -73,7 +69,7 @@ export function Body({ t, m }: { t: Township; m: string }) {
               <button className="rp-row" aria-expanded={isOpen} onClick={() => { tap(); setOpen(isOpen ? null : k) }}>
                 <span className="li-i"><IndIcon k={k} /></span>
                 <span className="li-t"><b>{IND[k].name}</b>
-                  <span>{r.value === null ? <span className="rp-miss">{lineFor(k, null)}</span> : <><span className="mono">{fmt(r.value, 0)}</span> {lineFor(k, r.value).replace(/^[\d,.]+ ?/, '')}</>}
+                  <span>{r.value === null ? <span className="rp-miss">{lineFor(k, null)}</span> : <><span className="mono">{fmt(r.value, 0)}</span>{lineFor(k, r.value).replace(/^[\d,.]+/, '')}</>}
                     {r.value !== null && p !== null && <span className="muted"> · last month {fmt(p, 0)}</span>}</span>
                 </span>
                 {(r.flagged || r.value === null) && <span className="li-flag" aria-label="Needs attention"><Icon.flag /></span>}
@@ -85,9 +81,37 @@ export function Body({ t, m }: { t: Township; m: string }) {
         })}
       </ul>
 
+      <h2 className="sec">What makes up the grade</h2>
+      <section className="rp-mix">
+        <p className="small muted">Each measure counts by its effect on families’ money, health and environment. The bar shows how well it scored this month.</p>
+        <ul>
+          {x.keys.map(k => (
+            <li key={k}>
+              <span className="rp-mix-n">{IND[k].name}<small>weight {Math.round(x.score.weights[k] * 100)}%</small></span>
+              <span className="rp-mix-bar"><i className={`ring-${x.readings[k].grade}`} style={{ width: `${Math.max(2, x.score.parts[k])}%` }} /></span>
+              <b className="mono">{Math.round(x.score.parts[k])}</b>
+            </li>
+          ))}
+        </ul>
+        {x.score.caps.length > 0 && <p className="rp-cap small"><Icon.flag />{x.score.caps[0].reason}</p>}
+      </section>
+
+      {t.faults.length > 0 && <>
+        <h2 className="sec">Faults being fixed</h2>
+        <ul className="list rp-faults">
+          {t.faults.map(f => (
+            <li key={f.id}>
+              <span className="li-i"><IndIcon k={f.key} /></span>
+              <span className="li-t"><b>{f.title}</b><span>{f.fix}</span>
+                <span className={`tag ${f.fixed ? 'tag-ok' : 'tag-warn'}`}>{f.fixed ? 'Fixed' : f.rupeesPerYear ? `Open · costs each home ${rupees(f.rupeesPerYear / 12 / t.homes)} a month` : 'Open · a legal duty'}</span></span>
+            </li>
+          ))}
+        </ul>
+      </>}
+
       <section className="rp-how">
         <h2 className="sec">How these numbers are made</h2>
-        <p className="muted">Each number comes from a bill or log the township already keeps. A second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When the two differ by more than {TOLERANCE * 100}%, the worse figure is used and an inspector visits. Pramaan sends this same report to every home at the same time, and every change is logged and sent again.</p>
+        <p className="muted">Each number comes from a bill or log the township already keeps. A second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When the two differ by more than {TOLERANCE * 100}%, the worse figure is used and an inspector visits. The overall grade is a weighted score, and serious failures, such as treated water failing its lab test, hold the grade down. Pramaan sends this same report to every home at the same time, and every change is logged and sent again.</p>
       </section>
     </>
   )

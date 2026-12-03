@@ -23,6 +23,7 @@
 .ra-sum-t { display: grid; gap: 4px; min-width: 0; }
 .ra-sum-t b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .ra-sum-t > span:last-child { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.ra-score { font-size: 13px; color: var(--ink-3); margin-top: -2px; }
 .ra-loss { font-size: 18px; color: var(--ink); font-weight: 600; }
 .ra-body { display: flex; flex-direction: column; gap: 14px; }
 .ra-body .rp-head, .ra-body .rp-hero, .ra-body > .money { display: none; }

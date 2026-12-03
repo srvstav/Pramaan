@@ -6,7 +6,7 @@ import { FEE_PER_HOME, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeQuarter, lakh, 
 import { store, useTownship, useTownships } from '../lib/store'
 import { G, Icon, IndIcon, Scale } from '../ui/bits'
 import { publicUrl } from '../site/Label'
-import { latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
+import { explainGrade, latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
 import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
 import './app.css'
 
@@ -93,10 +93,8 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
           <div className="hc-q"><b>{quarterLabel(pq)}</b><span>Last published grade</span></div>
         </div>
         <p className="hc-why">
-          {pr.readings[weak].value === null
-            ? `The grade is ${pr.overall} because a document for ${IND[weak].name.toLowerCase()} is missing. Uploading it would let the grade be calculated.`
-            : `The grade is ${pr.overall} because ${IND[weak].name.toLowerCase()} was ${fmt(v, 1)} ${IND[weak].unit}${pr.readings[weak].flagged ? ', and its two sources disagreed' : ''}.`}
-          {after !== null && fixGain > 0 && ` Fixing the open faults would bring it to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.`}
+          {explainGrade(pr)}
+          {after !== null && fixGain > 0 && ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.`}
         </p>
         <div className="hc-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
       </section>

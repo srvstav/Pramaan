@@ -1,3 +1,5 @@
+import type { ScoreResult } from './score'
+import { scoreTownship } from './score'
 // Pramaan grading model. Every number on screen is computed here from the documents a township already pays for.
 
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'E'
@@ -134,7 +136,9 @@ export interface QuarterResult {
   monthsIn: number
   readings: Record<Key, Reading>
   overall: Grade
+  /** The measure that costs the most points. */
   weakest: Key[]
+  score: ScoreResult
 }
 
 const days = (ym: string) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate() }
@@ -246,8 +250,8 @@ export function gradePeriod(t: Township, ms: string[], quarter: string): Quarter
     }
   }
   const counted = KEYS.filter(k => !r[k].na)
-  const overall = worstOf(counted.map(k => r[k].grade))
-  return { quarter, monthsIn: docs.length, readings: r, overall, weakest: counted.filter(k => r[k].grade === overall) }
+  const s = scoreTownship(r, counted, docs.some(d => d.stp?.labTest === 'fail'))
+  return { quarter, monthsIn: docs.length, readings: r, overall: s.grade, weakest: s.drags.slice(0, 1), score: s }
 }
 
 export const quartersOf = (t: Township) => [...new Set(t.months.map(m => quarterOf(m.month)))].sort()
