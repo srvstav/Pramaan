@@ -1,0 +1,48 @@
+import type { Grade, Key } from '../lib/model'
+import { GRADES, IND } from '../lib/model'
+
+export function G({ g, size, ghost }: { g: Grade; size?: 'lg' | 'xl'; ghost?: boolean }) {
+  return <span className={`g ${ghost ? 'g-ghost' : 'g-' + g} ${size ? 'g-' + size : ''}`} aria-label={`Grade ${g}`}>{g}</span>
+}
+
+export function Scale({ k, g }: { k: Key; g: Grade }) {
+  const d = IND[k]
+  return (
+    <div>
+      <div className="scale" aria-hidden>{GRADES.map(x => <span key={x} className={`g-${x} ${x === g ? 'on' : ''}`} />)}</div>
+      <div className="scale-l" aria-hidden>
+        {d.limits.map((l, i) => <span key={i}>{d.lowerIsBetter ? '≤' : '≥'}{l}</span>)}<span>{d.lowerIsBetter ? '>' : '<'}{d.limits[3]}</span>
+      </div>
+    </div>
+  )
+}
+
+export function Logo({ light }: { light?: boolean }) {
+  return (
+    <span className="logo" style={{ color: light ? 'var(--paper)' : 'var(--ink)' }}>
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><rect x="1" y="1" width="24" height="24" rx="8" fill="currentColor" /><path d="M8 13.5l3.2 3.2L18 9.8" stroke={light ? 'var(--forest)' : 'var(--lime)'} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span>Pramaan</span><span className="deva logo-d">प्रमाण</span>
+    </span>
+  )
+}
+
+const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+export const Icon = {
+  water: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /></svg>,
+  reuse: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></svg>,
+  energy: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" /></svg>,
+  waste: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M5 20c0-8 5-14 14-15-1 9-6 14-14 15zM5 20l7-7" /></svg>,
+  green: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M12 21v-6M12 15l-6-2 6-10 6 10-6 2z" /></svg>,
+  home: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M4 10.5L12 4l8 6.5V20H4z" /><path d="M10 20v-5h4v5" /></svg>,
+  bills: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg>,
+  tool: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM14.5 6.5L17 4" /></svg>,
+  label: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8 12l2.5 2.5L16 9" /></svg>,
+  back: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
+  chev: () => <svg width="18" height="18" viewBox="0 0 24 24" {...P}><path d="M9 5l7 7-7 7" /></svg>,
+  up: () => <svg width="20" height="20" viewBox="0 0 24 24" {...P}><path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg>,
+  check: () => <svg width="16" height="16" viewBox="0 0 24 24" {...P} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>,
+  flag: () => <svg width="16" height="16" viewBox="0 0 24 24" {...P} strokeWidth={2}><path d="M5 21V4h11l-2 4 2 4H5" /></svg>,
+  search: () => <svg width="20" height="20" viewBox="0 0 24 24" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
+  share: () => <svg width="20" height="20" viewBox="0 0 24 24" {...P}><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6" /></svg>,
+}
+export const IndIcon = ({ k }: { k: Key }) => Icon[k]()
