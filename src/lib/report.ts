@@ -1,4 +1,5 @@
 // The monthly resident report. Pramaan sends the same report to every home, in the app and on WhatsApp.
+import { Capacitor } from '@capacitor/core'
 import type { Key, Township } from './model'
 import { IND, KEYS, fmt, gradeMonth, monthLabel, rupees } from './model'
 
@@ -68,7 +69,9 @@ export function whatsappText(t: Township, month: string) {
   ]
   if (x.openFaults) lines.push(`Estimated loss from ${x.openFaults} open ${x.openFaults === 1 ? 'fault' : 'faults'}: ${roundRs(x.lostMonth)} this month, about ${rupees(x.lostPerHome)} per home.`)
   if (x.missing.length) lines.push(`${x.missing.length} ${x.missing.length === 1 ? 'document is' : 'documents are'} still to be uploaded.`)
-  lines.push('', `See every figure and its bank check: ${reportUrl(t.id, month)}`)
+  lines.push('', Capacitor.isNativePlatform()
+    ? 'Open the Pramaan app to see every figure and its second record.'
+    : `See every figure and its second record: ${reportUrl(t.id, month)}`)
   return lines.join('\n')
 }
 export const whatsappLink = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`
