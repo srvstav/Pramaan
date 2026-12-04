@@ -5,6 +5,7 @@ import { IND, KEYS, fmt, gradeQuarter, quarterLabel, quartersOf, worstOf } from 
 import { useTownship } from '../lib/store'
 import { explainGrade } from '../lib/report'
 import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
+import { GradeHero } from '../ui/grading'
 import './label.css'
 
 export function publicUrl(id: string) {
@@ -37,13 +38,9 @@ export default function Label() {
           </div>
         </div>
 
-        <section className="lbl-pair">
-          <div><span>Builder promised at RERA registration</span><G g={promised} size="xl" ghost /></div>
-          <div><span>Measured in {quarterLabel(r.quarter)}</span><G g={r.overall} size="xl" /></div>
-          <p className="lbl-why">
-            {r.overall === promised ? `${t.name} meets the grade its builder promised. ` : ''}{explainGrade(r)}
-          </p>
-        </section>
+        <GradeHero grade={r.overall} score={r.score.score} promised={promised}
+          caption={<>Measured in {quarterLabel(r.quarter)}, against the grade the builder promised at RERA registration</>}
+          why={(r.overall === promised ? `${t.name} meets the grade its builder promised. ` : '') + explainGrade(r)} />
 
         {flagged.length > 0 && <div className="lbl-flag"><Icon.flag /><p>{flagged.map(k => `${IND[k].name}: ${r.readings[k].note}`).join(' ')} An inspection is scheduled.</p></div>}
 

@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
-import { FEE_PER_HOME, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, TOLERANCE, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
+import { FEE_PER_HOME, GRADES, IND, KEYS, LOSS_BASIS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, TOLERANCE, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
-import { latestCompleteMonth, lineFor, monthReport, roundRs, whatsappText } from '../lib/report'
+import { latestCompleteMonth, monthReport, roundRs, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon, Logo } from '../ui/bits'
-import { Ring } from '../resident/ResidentApp'
+import { MiniScale } from '../ui/grading'
+import { motion, useScroll, useTransform } from 'motion/react'
+import type { MotionValue } from 'motion/react'
 import { findAnomalies, topByMeasure } from '../lib/anomaly'
 import { weightsFor } from '../lib/score'
 
@@ -49,41 +51,34 @@ function Count({ to, format = (n: number) => fmt(n, 0) }: { to: number; format?:
   return <span ref={ref} className="num">{format(v)}</span>
 }
 
-function Eyebrow({ children }: { children: ReactNode }) { return <span className="eyebrow">{children}</span> }
+
 
 /* ---------- hero ---------- */
 
 function Phone({ t }: { t: Township }) {
   const m = latestCompleteMonth(t)!
   const x = monthReport(t, m)
+  const order = [...x.keys].sort((a, b) => x.score.drags.indexOf(a) - x.score.drags.indexOf(b))
   return (
     <div className="phone" aria-label={`The resident app showing ${t.name}'s report for ${monthLabel(m)}`} role="img">
       <div className="phone-in">
         <div className="ph-status"><span>9:41</span><span className="ph-island" /><span className="ph-bat" /></div>
-        <div className="ph-hero">
-          <span className="ph-pill">{t.name}</span>
-          <span className="ph-meta">{t.city} · {t.homes.toLocaleString('en-IN')} homes</span>
+        <div className="ph-top"><b>{t.name}</b><span>{monthLabel(m)} report</span></div>
+        <div className="ph-grade">
+          <span className={`ph-letter gl-${x.overall}`}>{x.overall}</span>
+          <span className="ph-score"><b className="num">{Math.round(x.score.score)}</b> out of 100</span>
         </div>
-        <div className="ph-sheet">
-          <div className="ph-months">{t.months.slice(-4).map(v => <span key={v.month} className={v.month === m ? 'on' : ''}>{MONTH[+v.month.slice(5) - 1]}</span>)}</div>
-          <div className="ph-sum">
-            <Ring keys={x.keys} grades={x.keys.map(k => x.readings[k].grade)} overall={x.overall} />
-            <div>
-              <small>{monthLabel(m)} report</small>
-              <b>Overall grade {x.overall}</b>
-              <span><b className="num">{roundRs(x.lostMonth)}</b> lost this month, about {rupees(x.lostPerHome)} per home</span>
-            </div>
-          </div>
-          <ul className="ph-list">
-            {x.keys.map(k => (
-              <li key={k}>
-                <span className="ph-i"><IndIcon k={k} /></span>
-                <span className="ph-t"><b>{IND[k].name}</b><span>{lineFor(k, x.readings[k].value)}</span></span>
-                <G g={x.readings[k].grade} />
-              </li>
-            ))}
-          </ul>
+        <p className="ph-money"><b className="num">{roundRs(x.lostMonth)}</b> above the A-grade level this month, {rupees(x.lostPerHome)} for each home</p>
+        <div className="ph-deck">
+          {order.slice(0, 3).reverse().map((k, j, arr) => { const pos = arr.length - 1 - j; const r = x.readings[k]; return (
+            <div key={k} className="ph-card" style={{ transform: `translateY(${pos * 12}px) scale(${1 - pos * 0.05})`, zIndex: 5 - pos }}>
+              <div className="ph-ch"><span className="ph-i"><IndIcon k={k} /></span><b>{IND[k].name}</b><G g={r.grade} /></div>
+              <div className="ph-cv"><b className="num">{fmt(r.value, 0)}</b><span>{IND[k].unit}</span></div>
+              <MiniScale k={k} v={r.value} />
+              <p className="ph-cm">{x.loss.byKey[k] && x.loss.byKey[k]! >= 500 ? <><b className="num">{roundRs(x.loss.byKey[k]!)}</b> above the A level this month</> : 'At the A-grade level this month'}</p>
+            </div>) })}
         </div>
+        <div className="ph-tabs">{x.keys.map(k => <span key={k} className={k === order[0] ? 'on' : ''}>{IND[k].short}<small>{x.readings[k].grade}</small></span>)}</div>
       </div>
     </div>
   )
@@ -163,7 +158,6 @@ function Marquee() {
 function Stakes() {
   return (
     <section className="stakes wrap">
-      <Eyebrow>Why it matters</Eyebrow>
       <h2 className="h2 statement" data-r>Each family pays for the township’s water, power and upkeep through maintenance. <span>Pramaan shows them, every month, how much of that money is lost and to what.</span></h2>
       <div className="stats">
         <div className="stat" data-r><b><Count to={11.5} format={n => '₹' + n.toFixed(1)} /><small>lakh</small></b><span>lost a year in a 1,000-home township, which fixing can recover. This is our estimate from Indore tariffs.</span></div>
@@ -176,21 +170,22 @@ function Stakes() {
 
 /* ---------- five measures bento ---------- */
 
-function MiniWater() {
-  const v = 122, max = 160
+type Mini = { t: Township; m: string }
+function MiniWater({ t, m }: Mini) {
+  const v = Math.round(monthReport(t, m).readings.water.value ?? 0), max = 160
   return (
     <div className="mini mw" aria-hidden>
-      <div className="mw-bar"><i style={{ width: `${(v / max) * 100}%` }} /><em style={{ left: `${(135 / max) * 100}%` }}>135 L norm</em></div>
-      <div className="mw-l"><span>0</span><span className="num">{v} L per person a day</span><span>{max}</span></div>
+      <div className="mw-bar"><i style={{ width: `${(v / max) * 100}%` }} /><em style={{ left: `${(IND.water.limits[0] / max) * 100}%` }}>A limit {IND.water.limits[0]} L</em></div>
+      <div className="mw-l"><span>0</span><span className="num">{t.name}: {v} L per person a day in {monthLabel(m)}</span><span>{max}</span></div>
     </div>
   )
 }
-function MiniReuse() {
-  const p = 72, r = 34, c = 2 * Math.PI * r
+function MiniReuse({ t, m }: Mini) {
+  const p = Math.round(monthReport(t, m).readings.reuse.value ?? 0), r = 34, c = 2 * Math.PI * r
   return (
     <div className="mini mr" aria-hidden>
-      <svg viewBox="0 0 84 84" width="96" height="96"><circle cx="42" cy="42" r={r} stroke="var(--mint)" strokeWidth="10" fill="none" /><circle cx="42" cy="42" r={r} stroke="var(--gA)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 42 42)" className="draw" /></svg>
-      <div><b className="num">{p}%</b><span>of water drawn is treated and used again for flushing and gardens</span></div>
+      <svg viewBox="0 0 84 84" width="96" height="96"><circle cx="42" cy="42" r={r} stroke="var(--mint)" strokeWidth="10" fill="none" /><circle cx="42" cy="42" r={r} stroke="var(--ink)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} transform="rotate(-90 42 42)" className="draw" /></svg>
+      <div><b className="num">{p}%</b><span>of the water {t.name} drew in {monthLabel(m)} was treated and used again, in a month that passed its lab test</span></div>
     </div>
   )
 }
@@ -203,27 +198,27 @@ function MiniPower() {
     </div>
   )
 }
-function MiniSolar() {
-  const got = [0.86, 0.84, 0.8, 0.79, 0.78, 0.76, 0.75, 0.74, 0.74, 0.73, 0.71, 0.72]
+function MiniSolar({ t }: Mini) {
+  const yr = t.months.filter(x => x.solar)
   const max = Math.max(...SOLAR_MONTHLY)
   return (
     <div className="mini ms" aria-hidden>
-      <div className="ms-bars">{SOLAR_MONTHLY.map((e, i) => (
-        <span key={i}><i className="exp" style={{ height: `${(e / max) * 100}%` }} /><i className="got" style={{ height: `${(e * got[i] / max) * 100}%` }} /><small>{MONTH[i][0]}</small></span>
-      ))}</div>
-      <div className="ms-k"><span><i className="exp" />Expected for Indore that month</span><span><i className="got" />Produced</span></div>
+      <div className="ms-bars">{SOLAR_MONTHLY.map((e, i) => { const rec = yr.find(x => +x.month.slice(5) === i + 1); const got = rec ? rec.solar!.meterKwh / t.solarKw : 0; return (
+        <span key={i}><i className="exp" style={{ height: `${(e / max) * 100}%` }} />{rec && <i className="got" style={{ height: `${(got / max) * 100}%` }} />}<small>{MONTH[i][0]}</small></span>) })}</div>
+      <div className="ms-k"><span><i className="exp" />Expected for Indore that month</span><span><i className="got" />Produced at {t.name}</span></div>
     </div>
   )
 }
-function MiniWaste() {
+function MiniWaste({ t, m }: Mini) {
+  const v = Math.round(monthReport(t, m).readings.waste.value ?? 0)
   return (
     <div className="mini mws" aria-hidden>
-      <div className="mws-bar"><i style={{ width: '50%' }}>Composted on site</i><i style={{ width: '50%' }}>Sent to collector</i></div>
-      <span>Composter rated for all of it, running at half</span>
+      <div className="mws-bar"><i style={{ width: `${v}%` }}>Composted {v}%</i><i style={{ width: `${100 - v}%` }}>Sent out {100 - v}%</i></div>
+      <span>{t.name} in {monthLabel(m)}. The composter is rated for all of it.</span>
     </div>
   )
 }
-const MINI: Record<Key, () => JSX.Element> = { water: MiniWater, reuse: MiniReuse, energy: MiniPower, solar: MiniSolar, waste: MiniWaste }
+const MINI: Record<Key, (p: Mini) => JSX.Element> = { water: MiniWater, reuse: MiniReuse, energy: MiniPower, solar: MiniSolar, waste: MiniWaste }
 const CHECKS: Record<Key, string[]> = {
   water: ['Municipal bill against the bank payment', 'Tanker invoices and gate log', 'Litres per person against the 135 L norm', 'Night flow that points to overflowing tanks'],
   reuse: ['Operator report against the lab test', 'Treated water against fresh water saved', 'Plant power use against volume treated', 'Discharge limits of CPCB 2017 and NGT 2019'],
@@ -233,33 +228,54 @@ const CHECKS: Record<Key, string[]> = {
 }
 
 function Measures() {
+  const t = useTownships()[0]
+  const m = latestCompleteMonth(t)!
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const n = KEYS.length + 1
   return (
     <section className="measures wrap" id="measures">
-      <Eyebrow>What we grade</Eyebrow>
       <h2 className="h2" data-r>Five numbers, each checked against a second record.</h2>
-      <p className="lead" data-r>Each measure is read from a bill or log and confirmed by a record kept by another party. When the two differ by more than {TOLERANCE * 100}%, the worse figure counts and an inspector visits.</p>
-      <div className="bento">
+      <p className="lead" data-r>Each measure is read from a bill or log and confirmed by a record kept by another party. When the two differ by more than {TOLERANCE * 100}%, the worse figure counts and an inspector visits. The figures on these cards are {t.name}’s, a sample township, for {monthLabel(m)}.</p>
+      <div className="sstack" ref={ref}>
         {KEYS.map((k, i) => {
           const d = IND[k], Mini = MINI[k]
           return (
-            <article key={k} className={`tile tile-${k}`} data-r style={{ transitionDelay: `${(i % 3) * 70}ms` }}>
-              <header><span className="tile-i"><IndIcon k={k} /></span><div><h3>{d.name}</h3><span>{d.unit}</span></div></header>
-              <Mini />
-              <div className="tile-src"><div><small>Read from</small><span>{d.primary}</span></div><div><small>Checked against</small><span>{d.check}</span></div></div>
-              <ul className="tile-checks">{CHECKS[k].map(c => <li key={c}><Icon.check />{c}</li>)}</ul>
-              <div className="tile-scale">{GRADES.map((g, j) => <span key={g}><G g={g} /><small className="num">{j < 4 ? `${d.lowerIsBetter ? '≤' : '≥'}${d.limits[j]}` : 'else'}</small></span>)}</div>
-            </article>
+            <SCard key={k} i={i} n={n} p={scrollYProgress}>
+              <div className="sc-l">
+                <header><span className="tile-i"><IndIcon k={k} /></span><div><h3>{d.name}</h3><span>{d.unit} · {Math.round(W[k] * 100)}% of the grade</span></div></header>
+                <Mini t={t} m={m} />
+                <div className="tile-scale">{GRADES.map((g, j) => <span key={g}><G g={g} /><small className="num">{j < 4 ? `${d.lowerIsBetter ? '≤' : '≥'}${d.limits[j]}` : 'else'}</small></span>)}</div>
+              </div>
+              <div className="sc-r">
+                <div className="tile-src"><div><small>Read from</small><span>{d.primary}</span></div><div><small>Checked against</small><span>{d.check}</span></div></div>
+                <ul className="tile-checks">{CHECKS[k].map(c => <li key={c}><Icon.check />{c}</li>)}</ul>
+                <p className="sc-why">{LOSS_BASIS[k]}</p>
+              </div>
+            </SCard>
           )
         })}
-        <article className="tile tile-rule" data-r>
-          <h3>One grade, weighted by what matters most to families.</h3>
-          <p>Each measure counts in proportion to its effect on residents’ money, health and environment. Serious failures set a ceiling: treated water that fails the lab test holds a township at D, and an A needs every measure at C or better.</p>
+        <SCard i={KEYS.length} n={n} p={scrollYProgress} dark>
+          <div className="sc-l">
+            <h3 className="sc-big">One grade, weighted by what matters most to families.</h3>
+            <p className="sc-p">Weight = 0.4 × money at stake + 0.3 × health risk + 0.3 × harm to the environment. Serious failures set a ceiling: treated water that fails the lab test holds a township at D, and an A needs every measure at C or better.</p>
+          </div>
           <ul className="weights" aria-label="Weight of each measure">
             {KEYS.map(k => <li key={k}><span>{IND[k].name}</span><i style={{ width: `${W[k] * 100 / 0.33}%` }} /><b className="num">{Math.round(W[k] * 100)}%</b></li>)}
           </ul>
-        </article>
+        </SCard>
       </div>
     </section>
+  )
+}
+
+/** A card that pins near the top of the screen while the next one slides over it, then shrinks back a little. */
+function SCard({ i, n, p, dark, children }: { i: number; n: number; p: MotionValue<number>; dark?: boolean; children: ReactNode }) {
+  const scale = useTransform(p, [i / n, 1], [1, 1 - (n - 1 - i) * 0.035])
+  return (
+    <div className="sc-pin" style={{ top: `calc(96px + ${i * 16}px)` }}>
+      <motion.article className={`sc ${dark ? 'sc-dark' : ''}`} style={{ scale }}>{children}</motion.article>
+    </div>
   )
 }
 
@@ -275,7 +291,6 @@ function Flow() {
   return (
     <section className="flow" id="how">
       <div className="wrap">
-        <Eyebrow>How it works</Eyebrow>
         <h2 className="h2" data-r>From a paper bill to a grade every family can read.</h2>
         <ol className="flow-steps">
           {steps.map((s, i) => <li key={s.n} data-r style={{ transitionDelay: `${i * 90}ms` }}><span className="flow-n">{s.n}</span><h3>{s.h}</h3><p>{s.p}</p></li>)}
@@ -294,10 +309,9 @@ function Faults() {
   return (
     <section className="faults-s wrap" id="faults">
       <div className="fs-l">
-        <Eyebrow>Fault finder</Eyebrow>
         <h2 className="h2" data-r>It points the inspector to the right tank, pump or inverter.</h2>
         <p className="lead" data-r>The fault finder learns what a normal month looks like from each township’s own history, adjusted for the season. It flags a sudden jump, a slow slide over months, or two records that disagree, and names the likely cause, so an inspection starts in the right place.</p>
-        <div className="fs-total" data-r><span>Open faults at {t.name}</span><b className="num">{lakh(total)}</b><span>a year, about {rupees(total / t.homes)} per home</span></div>
+        <div className="fs-total" data-r><span>Open faults at {t.name}</span><b className="num">{lakh(total)}</b><span>a year saved by fixing them, about {rupees(total / t.homes)} for each home</span></div>
       </div>
       <ul className="fs-list">
         {found.slice(0, 4).map((a, i) => (
@@ -326,7 +340,6 @@ function Report() {
     <section className="wa-s">
       <div className="wrap wa-in">
         <div className="wa-copy">
-          <Eyebrow>The resident report</Eyebrow>
           <h2 className="h2" data-r>The same report reaches every home at the same moment.</h2>
           <ul className="wa-points">
             <li data-r><b>Directly to families.</b> Pramaan sends the report itself, in the app and on WhatsApp, so every home reads the same figures.</li>
@@ -362,7 +375,6 @@ function Calculator() {
     <section className="calc wrap" id="money">
       <div className="calc-card" data-r>
         <div className="calc-l">
-          <Eyebrow>What a township keeps</Eyebrow>
           <h2 className="h2">Savings stay with the families who pay.</h2>
           <label className="calc-in">
             <span>Homes in the township <b className="num">{homes.toLocaleString('en-IN')}</b></span>
@@ -392,7 +404,6 @@ function Who() {
   ]
   return (
     <section className="who wrap" id="who">
-      <Eyebrow>Who gains</Eyebrow>
       <h2 className="h2" data-r>Four groups gain from one honest number.</h2>
       <div className="who-grid">{items.map((x, i) => <article key={x.tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><span className="tag">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></article>)}</div>
     </section>
@@ -411,7 +422,6 @@ function Lookup() {
   const found = useMemo(() => all.filter(t => (t.name + t.city + t.rera).toLowerCase().includes(q.trim().toLowerCase())), [all, q])
   return (
     <section className="lookup wrap" id="lookup">
-      <Eyebrow>Public grades</Eyebrow>
       <h2 className="h2" data-r>Look up a township.</h2>
       <label className="search" data-r><Icon.search /><input placeholder="Township name, city or RERA number" value={q} onChange={e => setQ(e.target.value)} aria-label="Search townships" /></label>
       <ul className="results">

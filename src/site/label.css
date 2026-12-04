@@ -27,3 +27,4 @@
 .lbl-foot p { font-size: 15px; max-width: 56ch; }
 .lbl-foot figure { display: grid; gap: 8px; justify-items: center; flex: none; }
 @media (max-width: 640px) { .lbl-foot { flex-direction: column; } }
+.lbl .gh { margin: 32px 0 24px; padding: 34px 24px 28px; } .lbl .gh-why { max-width: 52ch; font-size: 17px; }

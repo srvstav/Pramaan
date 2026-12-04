@@ -1,0 +1,73 @@
+/* Grading view. One dark ink, one soft green, and red only where something is wrong. */
+
+/* Overall grade */
+.gh { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 26px 20px 22px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); }
+.gh-cap { font-size: 14px; color: var(--ink-2); }
+.gh-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.gh-letter { display: grid; place-items: center; width: 148px; height: 148px; border-radius: 50%; font-size: 96px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; color: var(--ink); background: radial-gradient(circle at 50% 38%, #fff 0%, var(--mint) 100%); box-shadow: inset 0 0 0 1px rgba(18, 48, 31, .06), 0 18px 40px -24px rgba(18, 48, 31, .45); }
+.gl-D, .gl-E { color: #8a2a1f; background: radial-gradient(circle at 50% 38%, #fff 0%, #f6dcd3 100%); }
+.gh-side { display: grid; justify-items: center; gap: 6px; }
+.gh-side small { font-size: 12px; color: var(--ink-3); }
+.gh-mini { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 24px; font-weight: 600; }
+.gh-ghost { box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-2); }
+.gh-sc { background: var(--paper); font-size: 20px; }
+.gh-score { font-size: 15px; color: var(--ink-2); margin-top: -2px; }
+.gh-score b { font-size: 17px; color: var(--ink); font-weight: 600; }
+.gh-bar { width: min(320px, 100%); margin-top: 4px; }
+.gh-track { position: relative; display: flex; gap: 3px; height: 8px; }
+.gh-track span { border-radius: 4px; background: var(--mint); flex-basis: 0; }
+.gh-track span.on { background: var(--pista); }
+.gh-pin { position: absolute; top: -5px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--card); }
+.gh-labels { display: flex; gap: 3px; margin-top: 7px; font-size: 12px; color: var(--ink-3); }
+.gh-labels span { flex-basis: 0; text-align: center; }
+.gh-why { font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 36ch; text-wrap: pretty; }
+.gh-dark { background: var(--forest); border-color: var(--forest); color: var(--paper); }
+.gh-dark .gh-cap, .gh-dark .gh-why, .gh-dark .gh-score { color: #c2d3c6; }
+.gh-dark .gh-score b { color: var(--paper); }
+
+/* Money line */
+.ml { display: grid; gap: 6px; padding: 16px 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: var(--ink-2); text-align: center; }
+.ml b { color: var(--ink); font-weight: 600; }
+.ml-n { display: block; font-size: 30px; letter-spacing: -0.03em; line-height: 1.15; }
+.ml-note { font-size: 13px; color: var(--ink-3); }
+
+/* Card stack */
+.stk { display: grid; gap: 14px; outline: none; }
+.stk-deck { display: grid; padding-bottom: 30px; touch-action: pan-y; }
+.stk-card { grid-area: 1 / 1; transform-origin: 50% 100%; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 48, 31, .04); will-change: transform; cursor: default; }
+.stk-card.top { cursor: grab; box-shadow: 0 22px 44px -28px rgba(18, 48, 31, .38), 0 1px 2px rgba(18, 48, 31, .05); }
+.stk-card.top:active { cursor: grabbing; }
+.stk-tabs { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--mint); }
+.stk-tabs button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; font-size: 13px; color: var(--ink-2); transition: color 200ms var(--ease), transform 160ms var(--ease); }
+.stk-tabs button:active { transform: scale(0.97); }
+.stk-tabs button > * { position: relative; z-index: 1; }
+.stk-tabs button.on { color: var(--ink); font-weight: 600; }
+.stk-tabs small { font-size: 15px; font-weight: 600; }
+.stk-ul { position: absolute; inset: 0; z-index: 0 !important; border-radius: 14px; background: var(--card); box-shadow: 0 2px 8px -4px rgba(18, 48, 31, .3); }
+.tg-D, .tg-E { color: #b03a2c; }
+
+/* Measure card */
+.mc { display: grid; gap: 16px; padding: 20px; user-select: none; -webkit-user-select: none; }
+.mc-head { display: flex; align-items: center; gap: 12px; }
+.mc-i { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--paper); }
+.mc-t { display: grid; margin-right: auto; min-width: 0; }
+.mc-t b { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.mc-t span { font-size: 13px; color: var(--ink-3); }
+.mc-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; min-height: 56px; }
+.mc-v > b { font-size: 52px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.mc-d { font-size: 14px; color: var(--ink-2); }
+.mc-d.good { color: #1d6b43; }
+.mc-miss { font-size: 18px; color: #8a2a1f; align-self: center; }
+.ms2-t { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.ms2-t span { height: 24px; display: grid; place-items: center; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--ink-3); background: var(--paper); }
+.ms2-t span.on { background: var(--ink); color: var(--paper); }
+.ms2-l { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 5px; font-size: 11.5px; color: var(--ink-3); text-align: center; font-variant-numeric: tabular-nums; }
+.mc-rows { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.mc-rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.mc-rows dt { color: var(--ink-3); flex: none; }
+.mc-rows dd { text-align: right; color: var(--ink-2); }
+.mc-rows dd b { color: var(--ink); font-weight: 600; }
+.mc-basis { font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.mc-ev { justify-self: start; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform 160ms var(--ease), border-color 200ms var(--ease); }
+.mc-ev:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .mc-ev:hover { border-color: var(--ink); } }

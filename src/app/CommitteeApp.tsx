@@ -5,6 +5,8 @@ import type { Key, MonthDocs, Township } from '../lib/model'
 import { FEE_PER_HOME, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
 import { store, useTownship, useTownships } from '../lib/store'
 import { G, Icon, IndIcon, Scale } from '../ui/bits'
+import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
+import '../resident/report.css'
 import { publicUrl } from '../site/Label'
 import { explainGrade, latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
 import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
@@ -61,11 +63,16 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
   const pr = gradeQuarter(t, pq)
   const cur = gradeQuarter(t, open.quarter)
   const todo = open.months.flatMap(m => docsFor(t).filter(d => !docDone(t.months.find(x => x.month === m), d.key)).map(d => ({ m, d })))
-  const promised = worstOf(KEYS.map(k => t.promised[k]))
+  const promised = worstOf(KEYS.filter(k => !pr.readings[k].na).map(k => t.promised[k]))
   const openFaults = t.faults.filter(f => !f.fixed)
   const weak = pr.weakest[0]
   const fixGain = openFaults.filter(f => f.key === weak).reduce((s, f) => s + f.effect, 0)
   const v = pr.readings[weak].value
+  const nav = useNavigate()
+  const [i, setI] = useState(0)
+  const keys = KEYS.filter(k => !pr.readings[k].na)
+  const qs = quartersOf(t).filter(q => q < pq)
+  const prevQ = qs.length ? gradeQuarter(t, qs[qs.length - 1]) : null
   const after = v === null ? null : IND[weak].lowerIsBetter ? v - fixGain : v + fixGain
   return (
     <main className="screen">
@@ -86,34 +93,21 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
         </Link>
       ) : <div className="task task-done"><Icon.check /><b>All bills for {quarterLabel(open.quarter)} so far are uploaded.</b></div>}
 
-      <section className="hero-card">
-        <div className="hc-pair">
-          <div><span>Promised</span><G g={promised} size="lg" ghost /></div>
-          <div><span>Measured</span><G g={pr.overall} size="lg" /></div>
-          <div className="hc-q"><b>{quarterLabel(pq)}</b><span>Last published grade</span></div>
-        </div>
-        <p className="hc-why">
-          {explainGrade(pr)}
-          {after !== null && fixGain > 0 && ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.`}
-        </p>
-        <div className="hc-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
-      </section>
+      <GradeHero grade={pr.overall} score={pr.score.score} promised={promised}
+        caption={<>Last published grade · {quarterLabel(pq)}</>}
+        why={explainGrade(pr) + (after !== null && fixGain > 0 ? ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.` : '')} />
+      <div className="hc-now cm-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
+      <MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />
 
-      <h2 className="sec">Indicators for {quarterLabel(pq)}</h2>
-      <ul className="list">
-        {KEYS.map(k => { const x = pr.readings[k]; return (
-          <li key={k}><Link to={`/app/i/${k}`}>
-            <span className="li-i"><IndIcon k={k} /></span>
-            <span className="li-t"><b>{IND[k].name}</b><span>{x.value === null ? 'Document missing' : <><span className="mono">{fmt(x.value, 1)}</span> {IND[k].unit}</>}</span></span>
-            {(x.flagged || x.value === null) && <span className="li-flag" aria-label="Flagged"><Icon.flag /></span>}
-            <G g={x.grade} /><Icon.chev />
-          </Link></li>) })}
-      </ul>
+      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span className="small muted">Swipe the cards</span></div>
+      <CardStack label="Measures" active={i} onActive={setI}
+        items={keys.map(k => ({ id: k, tab: <MeasureTab k={k} g={pr.readings[k].grade} />,
+          node: <MeasureCard r={pr} k={k} prev={prevQ ? prevQ.readings[k].value : null} periodWord="quarter" onEvidence={() => nav(`/app/i/${k}`)} /> }))} />
 
       {openFaults.length > 0 && (
         <Link to="/app/faults" className="money">
           <span className="mono money-n">{lakh(openFaults.reduce((s, f) => s + f.rupeesPerYear, 0))}</span>
-          <span>a year is lost to {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'}. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee is {lakh(t.homes * FEE_PER_HOME)} a year.</span>
+          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee is {lakh(t.homes * FEE_PER_HOME)} a year.</span>
         </Link>
       )}
     </main>
@@ -162,7 +156,7 @@ function Faults({ t }: { t: Township }) {
     <main className="screen">
       <Top title="Faults" />
       {t.faults.length === 0 ? <p className="empty-s">No faults have been found yet. Faults appear here after the first inspection of {t.name}.</p> : <>
-        <div className="fault-sum"><span className="mono money-n">{lakh(total)}</span><span className="muted">a year is lost to {open.length} open {open.length === 1 ? 'fault' : 'faults'}. Each was found from the bills and confirmed by an inspection.</span></div>
+        <div className="fault-sum"><span className="mono money-n">{lakh(total)}</span><span className="muted">a year is saved by fixing the {open.length} open {open.length === 1 ? 'fault' : 'faults'}. Each was found from the bills and confirmed by an inspection. The wet waste fault saves no money because Indore’s waste fee is flat.</span></div>
         <ul className="faults">
           {t.faults.map(f => { const months = Math.max(1, Math.round((f.repairRs / f.rupeesPerYear) * 12)); return (
             <li key={f.id} className={f.fixed ? 'fixed' : ''}>

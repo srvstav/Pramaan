@@ -19,11 +19,11 @@ function build(homes: number, residents: number, solarKw: number, plan: Record<s
       const kl = Math.round(((t.water * j() * residents * d) / 1000))
       const tankerKl = Math.round(kl * 0.14 / 10) * 10
       const municipalKl = kl - tankerKl
-      const municipalRs = municipalKl * 25, tankerRs = tankerKl * 80
+      const municipalRs = Math.round(municipalKl * 24.7), tankerRs = tankerKl * 80 // ₹24.70 per kL municipal top slab; ₹80 per kL is a sample tanker invoice price
       const net = Math.round(t.energy * j() * homes)
       const exportKwh = Math.round(homes * 6 * j()), stpKwh = Math.round(homes * 9 * j())
       const importKwh = net + exportKwh + stpKwh
-      const billRs = (importKwh - exportKwh) * 8
+      const billRs = Math.round((importKwh - exportKwh) * 7.24)
       const wet = residents * 0.25 * d / 1000
       const comp = +(wet * (t.waste / 100) * j()).toFixed(1)
       const sent = +(wet - comp).toFixed(1)
@@ -49,9 +49,9 @@ const allA: Record<Key, Grade> = { water: 'A', reuse: 'A', energy: 'A', solar: '
 // Rupee values use Indore municipal water at ₹24.70 per kL and electricity at ₹7.24 per unit.
 const narmadaFaults: Fault[] = [
   { id: 'f1', key: 'water', title: 'Overhead tanks overflow at night', found: 'Water drawn ran above similar townships while occupancy was flat. The inspection found float valves stuck open in 9 of 24 tanks.', fix: 'Replace float valves and add an overflow alarm.', quantity: '14,600 kL a year', effect: 11.1, rupeesPerYear: 360600, repairRs: 120000, fixed: false },
-  { id: 'f2', key: 'solar', title: 'Rooftop solar gives 71% of its expected output', found: 'The inverter and the generation meter both fell for three months. The inspection found dust on the panels and inverter 2 tripping daily.', fix: 'Monthly panel cleaning and an inverter repair.', quantity: '14,500 units a year', effect: 10, rupeesPerYear: 105000, repairRs: 60000, fixed: false },
+  { id: 'f2', key: 'solar', title: 'Rooftop solar gives about 72% of its expected output', found: 'The inverter and the generation meter both fell for three months. The inspection found dust on the panels and inverter 2 tripping daily.', fix: 'Monthly panel cleaning and an inverter repair.', quantity: '14,500 units a year', effect: 10, rupeesPerYear: 105000, repairRs: 60000, fixed: false },
   { id: 'f3', key: 'energy', title: 'Pumps and corridor lights run on fixed timers', found: 'Common-area use stays high between midnight and 5 am in the monthly bill pattern.', fix: 'Reset timers to occupancy and tank level.', quantity: '38,400 units a year', effect: 3.2, rupeesPerYear: 278000, repairRs: 40000, fixed: false },
-  { id: 'f4', key: 'waste', title: 'Composter runs at half its capacity', found: 'The weigh log shows half of the wet waste going to the collector, while the composter is rated for all of it.', fix: 'Train housekeeping to separate waste at source and service the shredder.', quantity: '51 tonnes a year', effect: 15.5, rupeesPerYear: 0, repairRs: 50000, fixed: false },
+  { id: 'f4', key: 'waste', title: 'Composter handles only about 60% of wet waste', found: 'The weigh log shows about 40% of the wet waste going to the collector, while the composter is rated for all of it.', fix: 'Train housekeeping to separate waste at source and service the shredder.', quantity: '51 tonnes a year', effect: 15.5, rupeesPerYear: 0, repairRs: 50000, fixed: false },
 ]
 
 export function sampleTownships(): Township[] {
@@ -60,10 +60,10 @@ export function sampleTownships(): Township[] {
       id: 'narmada-greens', name: 'Narmada Greens', city: 'Indore', homes: 1000, residents: 3600, rera: 'P-IND-21-3184', promised: allA, sample: true,
       solarKw: 100,
       months: build(1000, 3600, 100, {
-        '2026-Q1': { water: 131, reuse: 58, energy: 36, solar: 84, waste: 71 },
-        '2026-Q2': { water: 127, reuse: 66, energy: 33, solar: 79, waste: 78 },
-        '2026-Q3': { water: 122, reuse: 72, energy: 29, solar: 74, waste: 84 },
-        '2026-Q4': { water: 119, reuse: 73, energy: 28, solar: 72, waste: 85 },
+        '2026-Q1': { water: 134, reuse: 58, energy: 41, solar: 86, waste: 55 },
+        '2026-Q2': { water: 129, reuse: 64, energy: 38, solar: 80, waste: 58 },
+        '2026-Q3': { water: 124, reuse: 70, energy: 36, solar: 76, waste: 61 },
+        '2026-Q4': { water: 120, reuse: 72, energy: 34, solar: 72, waste: 62 },
       }, '2026-11', 7, { month: '2026-11', keep: ['water', 'stp', 'power', 'solar'], noLab: true }),
       faults: narmadaFaults,
     },
