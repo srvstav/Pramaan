@@ -139,7 +139,26 @@ export interface QuarterResult {
   /** The measure that costs the most points. */
   weakest: Key[]
   score: ScoreResult
+  /** Rupees spent in this period above what an A-grade township of the same size would spend, by measure. */
+  loss: Loss
 }
+
+/**
+ * Money spent above the A-grade level, priced at the township's own bill rates for the same months.
+ * Water: litres per person a day above the A limit, times residents and days, at the average rate on the
+ * water bill and tanker invoices. Electricity: units per home above the A limit, at the rate on the
+ * common-area bill. Solar: units short of 90% of the expected output, which the township then buys from
+ * the grid at the same rate. Reuse saves money only by lowering water drawn, which the water figure
+ * already counts. Wet waste saves nothing in Indore because the city charges a flat fee per home.
+ */
+export interface Loss {
+  byKey: Record<Key, number | null>
+  total: number
+  /** Measures whose document is missing, so their cost cannot be counted yet. */
+  uncounted: Key[]
+}
+/** Used only when the electricity bill for the period is missing: MP domestic top slab, FY 2026-27. */
+export const POWER_RATE_FALLBACK = 7.24
 
 const days = (ym: string) => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate() }
 export const quarterOf = (ym: string) => { const [y, m] = ym.split('-').map(Number); return `${y}-Q${Math.ceil(m / 3)}` }
@@ -251,7 +270,36 @@ export function gradePeriod(t: Township, ms: string[], quarter: string): Quarter
   }
   const counted = KEYS.filter(k => !r[k].na)
   const s = scoreTownship(r, counted, docs.some(d => d.stp?.labTest === 'fail'))
-  return { quarter, monthsIn: docs.length, readings: r, overall: s.grade, weakest: s.drags.slice(0, 1), score: s }
+  return { quarter, monthsIn: docs.length, readings: r, overall: s.grade, weakest: s.drags.slice(0, 1), score: s, loss: lossOf(t, docs, nDays, r) }
+}
+
+function lossOf(t: Township, docs: MonthDocs[], nDays: number, r: Record<Key, Reading>): Loss {
+  const byKey = { water: null, reuse: 0, energy: null, solar: null, waste: 0 } as Record<Key, number | null>
+  const withPower = docs.filter(d => d.power)
+  const units = withPower.reduce((s, d) => s + d.power!.importKwh - d.power!.exportKwh, 0)
+  const powerRate = units > 0 ? withPower.reduce((s, d) => s + d.power!.billRs, 0) / units : POWER_RATE_FALLBACK
+  if (r.water.value !== null) {
+    const kl = docs.reduce((s, d) => s + d.water!.municipalKl + d.water!.tankerKl, 0)
+    const rate = docs.reduce((s, d) => s + d.water!.municipalRs + d.water!.tankerRs, 0) / kl
+    byKey.water = Math.max(0, r.water.value - IND.water.limits[0]) * t.residents * nDays / 1000 * rate
+  }
+  if (r.energy.value !== null) byKey.energy = Math.max(0, r.energy.value - IND.energy.limits[0]) * t.homes * docs.length * powerRate
+  if (r.solar.na) byKey.solar = 0
+  else if (r.solar.value !== null) {
+    const expected = docs.reduce((s, d) => s + solarExpected(t.solarKw, d.month), 0)
+    byKey.solar = Math.max(0, IND.solar.limits[0] - r.solar.value) / 100 * expected * powerRate
+  }
+  const uncounted = KEYS.filter(k => byKey[k] === null)
+  return { byKey, total: KEYS.reduce((s, k) => s + (byKey[k] ?? 0), 0), uncounted }
+}
+
+/** Why a measure's money figure is what it is, in one sentence. */
+export const LOSS_BASIS: Record<Key, string> = {
+  water: 'Water above 110 litres a person a day, priced at this township’s own water bill and tanker invoices.',
+  reuse: 'Reuse saves money by lowering the water drawn, so that saving is already counted under water drawn.',
+  energy: 'Units above 30 a home, priced at the rate on this township’s common-area electricity bill.',
+  solar: 'Units short of 90% of the expected output, which the township then buys from the grid at its bill rate.',
+  waste: 'Indore charges a flat waste fee per home, so composting more saves no money. It is a legal duty and a health measure.',
 }
 
 export const quartersOf = (t: Township) => [...new Set(t.months.map(m => quarterOf(m.month)))].sort()

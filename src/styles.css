@@ -59,7 +59,8 @@ img, svg { display: block; }
 .g { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #fff; font: 600 16px/1 var(--sans); flex: none; }
 .g-lg { width: 64px; height: 64px; border-radius: 18px; font-size: 38px; }
 .g-xl { width: 112px; height: 112px; border-radius: 28px; font-size: 72px; font-weight: 500; }
-.g-A { background: var(--gA); } .g-B { background: var(--gB); } .g-C { background: var(--gC); } .g-D { background: var(--gD); } .g-E { background: var(--gE); }
+/* Calm grade chips: green for A and B, neutral for C, red only for D and E. */
+.g-A { background: var(--ink); color: var(--pista-2); } .g-B { background: var(--mint); color: var(--ink); } .g-C { background: var(--cream); color: #6b5a12; box-shadow: inset 0 0 0 1px #eadfb8; } .g-D { background: #f6dcd3; color: #8a2a1f; } .g-E { background: #b03a2c; color: #fff; }
 .g-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 
 .tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--mint); color: var(--ink-2); font-size: 13px; font-weight: 500; }
@@ -70,8 +71,8 @@ img, svg { display: block; }
 
 /* Grade scale */
 .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
-.scale span { height: 8px; border-radius: 3px; opacity: .22; }
-.scale span.on { opacity: 1; }
+.scale span { height: 8px; border-radius: 3px; background: var(--mint) !important; }
+.scale span.on { background: var(--ink) !important; }
 .scale-l { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 6px; font: 400 12px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; } }

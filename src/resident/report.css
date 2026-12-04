@@ -41,3 +41,10 @@
 .rp-faults .tag { flex: none; white-space: nowrap; }
 @keyframes rp-grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .rp-mix-bar i { animation: none; } }
+
+/* grading view additions */
+.sec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.sec-row .sec { margin-top: 0; }
+.ev-panel { display: grid; gap: 4px; padding: 16px 4px 4px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); animation: rp-in 220ms var(--ease) both; }
+.ev-panel h3 { font-size: 16px; font-weight: 600; padding: 0 14px; }
+.rp-faults .tag { white-space: normal; height: auto; padding: 4px 10px; line-height: 1.35; }

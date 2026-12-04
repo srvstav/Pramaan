@@ -54,12 +54,20 @@ export function monthReport(t: Township, month: string) {
   const keys = KEYS.filter(k => !r.readings[k].na)
   const missing = keys.filter(k => r.readings[k].value === null)
   const openFaults = t.faults.filter(f => !f.fixed)
-  const lostMonth = openFaults.reduce((s, f) => s + f.rupeesPerYear, 0) / 12
+  // Money is read from this month's own bills, so it changes with each month and each township.
+  const lostMonth = r.loss.total
   return {
     month, rec, readings: r.readings, overall: r.overall, weakest: r.weakest, keys, missing, score: r.score, why: explainGrade(r),
     openFaults: openFaults.length, fixedFaults: t.faults.length - openFaults.length,
-    lostMonth, lostPerHome: lostMonth / t.homes,
+    loss: r.loss, lostMonth, lostPerHome: lostMonth / t.homes,
   }
+}
+
+/** The month's money in one sentence, for the app and WhatsApp. */
+export function lossSentence(t: Township, lost: number, uncounted: Key[]) {
+  const tail = uncounted.length ? ` ${uncounted.map(k => IND[k].name).join(' and ')} cannot be counted until ${uncounted.length === 1 ? 'its document is' : 'their documents are'} uploaded.` : ''
+  if (lost < 500) return `The township spent no more than an A-grade township of its size would this month.${tail}`
+  return `The township spent ${roundRs(lost)} more than an A-grade township of its size would this month, about ${rupees(lost / t.homes)} for each home.${tail}`
 }
 
 export const lineFor = (k: Key, value: number | null) =>
@@ -82,7 +90,7 @@ export function whatsappText(t: Township, month: string) {
     '',
     `Overall grade: ${x.overall}`,
   ]
-  if (x.openFaults) lines.push(`Estimated loss from ${x.openFaults} open ${x.openFaults === 1 ? 'fault' : 'faults'}: ${roundRs(x.lostMonth)} this month, about ${rupees(x.lostPerHome)} per home.`)
+  lines.push(lossSentence(t, x.lostMonth, x.loss.uncounted))
   if (x.missing.length) lines.push(`${x.missing.length} ${x.missing.length === 1 ? 'document is' : 'documents are'} still to be uploaded.`)
   lines.push('', Capacitor.isNativePlatform()
     ? 'Open the Pramaan app to see every figure and its second record.'

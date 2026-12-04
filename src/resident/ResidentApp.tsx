@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
-import type { Grade, Key, Township } from '../lib/model'
+import type { Key, Township } from '../lib/model'
 import { GRADES, IND, monthLabel, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
-import { latestCompleteMonth, monthReport, roundRs, sentOn, whatsappLink, whatsappText } from '../lib/report'
+import { latestCompleteMonth, whatsappLink, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon } from '../ui/bits'
 import { Body } from './Report'
 import { tap } from '../native'
@@ -43,104 +43,25 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
   const months = t.months.map(m => m.month)
   const [m, setM] = useState(latestCompleteMonth(t)!)
   const month = months.includes(m) ? m : latestCompleteMonth(t)!
-  const x = monthReport(t, month)
   const share = whatsappLink(whatsappText(t, month))
   return (
-    <main className="ra-home">
-      <section className="ra-hero">
-        <Aerial seed={t.homes} />
-        <div className="ra-hero-top">
-          <label className="glass ra-pick">
-            <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-            <span>{t.name}</span><Icon.chev />
-          </label>
-          <span className="glass ra-tag">Sample data</span>
-        </div>
-        <p className="glass ra-meta">{t.city} · {t.homes.toLocaleString('en-IN')} homes</p>
-      </section>
-
-      <section className="ra-sheet">
-        <div className="ra-grab" />
-        <div className="chips ra-months" role="tablist" aria-label="Month">
-          {months.slice(-6).map(v => <button key={v} role="tab" aria-selected={v === month} className={v === month ? 'on' : ''}
-            ref={v === month ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined}
-            onClick={() => { tap(); setM(v) }}>{monthLabel(v)}</button>)}
-        </div>
-
-        <div className="ra-summary">
-          <Ring keys={x.keys} grades={x.keys.map(k => x.readings[k].grade)} overall={x.overall} />
-          <div className="ra-sum-t">
-            <span className="muted small">Sent to every home on {sentOn(month)}</span>
-            <b>Overall grade {x.overall}</b>
-            <span className="ra-score">Score {Math.round(x.score.score)} out of 100</span>
-            {x.openFaults > 0
-              ? <span><span className="mono ra-loss">{roundRs(x.lostMonth)}</span> estimated loss this month, about {rupees(x.lostPerHome)} for your home</span>
-              : <span>No open faults this month.</span>}
-          </div>
-        </div>
-
-        <a className="btn btn-wa btn-block" href={share} target="_blank" rel="noreferrer"><Icon.wa />Share this report on WhatsApp</a>
-
-        <div className="ra-body"><Body t={t} m={month} /></div>
-      </section>
+    <main className="screen ra-home">
+      <header className="home-top">
+        <label className="picker">
+          <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+          <span>{t.name}</span><Icon.chev />
+        </label>
+        <span className="tag">Sample data</span>
+      </header>
+      <p className="muted small home-sub">{t.city} · {t.homes.toLocaleString('en-IN')} homes · {t.residents.toLocaleString('en-IN')} residents</p>
+      <div className="chips ra-months" role="tablist" aria-label="Month">
+        {months.slice(-6).map(v => <button key={v} role="tab" aria-selected={v === month} className={v === month ? 'on' : ''}
+          ref={v === month ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined}
+          onClick={() => { tap(); setM(v) }}>{monthLabel(v)}</button>)}
+      </div>
+      <Body key={t.id + month} t={t} m={month}
+        top={<a className="btn btn-wa btn-block" href={share} target="_blank" rel="noreferrer"><Icon.wa />Share this report on WhatsApp</a>} />
     </main>
-  )
-}
-
-/** Five arcs, one per measure, coloured by grade. The letter in the middle is the overall grade. */
-export function Ring({ keys, grades, overall }: { keys: Key[]; grades: Grade[]; overall: Grade }) {
-  const n = keys.length, r = 46, c = 2 * Math.PI * r, gap = 6
-  const seg = c / n - gap
-  return (
-    <div className="ra-ring" role="img" aria-label={`Overall grade ${overall}. ${keys.map((k, i) => `${IND[k].name} ${grades[i]}`).join(', ')}`}>
-      <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden>
-        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--line)" strokeWidth="12" />
-        {grades.map((g, i) => (
-          <circle key={i} cx="60" cy="60" r={r} fill="none" strokeWidth="12" strokeLinecap="round"
-            className={`ring-${g}`} strokeDasharray={`${seg} ${c - seg}`}
-            strokeDashoffset={-(i * (c / n) + gap / 2)}
-            style={{ animationDelay: `${i * 70}ms` }} />
-        ))}
-      </svg>
-      <span className={`ra-ring-g t-${overall}`}>{overall}</span>
-    </div>
-  )
-}
-
-/** A drawn aerial view of a township: roads, building roofs and trees. */
-function Aerial({ seed }: { seed: number }) {
-  const shapes = useMemo(() => {
-    let s = seed || 7
-    const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
-    const blocks: { x: number; y: number; w: number; h: number }[] = []
-    for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
-      if (r() < 0.12) continue
-      const w = 54 + r() * 18, h = 30 + r() * 14
-      blocks.push({ x: 18 + col * 98 + r() * 10, y: 34 + row * 92 + r() * 10, w, h })
-    }
-    const trees = Array.from({ length: 70 }, () => ({ x: r() * 420, y: r() * 320, rr: 5 + r() * 9, d: r() }))
-    return { blocks, trees }
-  }, [seed])
-  return (
-    <svg className="ra-aerial" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid slice" aria-hidden>
-      <defs>
-        <linearGradient id="ae-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9fbf7a" /><stop offset="1" stopColor="#6f9858" /></linearGradient>
-        <linearGradient id="ae-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stopColor="#173825" stopOpacity="0" /><stop offset="1" stopColor="#173825" stopOpacity="0.35" /></linearGradient>
-      </defs>
-      <rect width="420" height="320" fill="url(#ae-g)" />
-      <path d="M0 118 H420 M0 210 H420 M110 0 V320 M308 0 V320" stroke="#e8e2d2" strokeWidth="14" />
-      <path d="M0 118 H420 M0 210 H420 M110 0 V320 M308 0 V320" stroke="#d9d1bd" strokeWidth="1" strokeDasharray="6 8" />
-      <ellipse cx="212" cy="164" rx="34" ry="22" fill="#a8c7d6" stroke="#e8e2d2" strokeWidth="4" />
-      {shapes.trees.map((t, i) => <circle key={i} cx={t.x} cy={t.y} r={t.rr} fill={t.d > 0.5 ? '#3f6b3a' : '#52824a'} opacity="0.9" />)}
-      {shapes.blocks.map((b, i) => (
-        <g key={i}>
-          <rect x={b.x + 4} y={b.y + 5} width={b.w} height={b.h} rx="3" fill="#2f4a2a" opacity="0.35" />
-          <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="3" fill="#f2ede2" />
-          <rect x={b.x + 6} y={b.y + 6} width={b.w * 0.3} height={b.h - 12} rx="2" fill="#bcd0dc" opacity="0.8" />
-        </g>
-      ))}
-      <rect width="420" height="320" fill="url(#ae-sh)" />
-    </svg>
   )
 }
 
