@@ -44,12 +44,13 @@
 .li-t .tag { justify-self: start; margin-top: 4px; }
 .li-flag { color: var(--gE); }
 .list a > svg:last-child { color: var(--ink-3); flex: none; }
+.done.warn { background: #fbe3dc; color: #a3361f; font-weight: 700; font-size: 15px; }
 .done { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #dfeedd; color: #1d5a33; }
 
 .money { display: grid; gap: 4px; padding: 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); text-decoration: none; font-size: 15px; color: var(--ink-2); }
 .money-n { font-size: 34px; color: var(--ink); letter-spacing: -0.04em; line-height: 1.1; }
 
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px; scrollbar-width: none; scroll-padding-inline: 18px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
 .chips button { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; cursor: pointer; font-size: 15px; transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 160ms var(--ease); }
 .chips button:active { transform: scale(0.97); }
 .chips button { background: #fff; border-color: transparent; }
@@ -62,13 +63,13 @@
 .tabs { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 14px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 28px)); display: flex; justify-content: space-between; gap: 4px; padding: 7px; border-radius: 999px; z-index: 5;
   background: rgba(18, 20, 16, .92); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 18px 40px -16px rgba(18, 20, 16, .6), inset 0 1px 0 rgba(255, 255, 255, .08); }
 @media (min-width: 560px) { .tabs { bottom: 40px; } }
-.tabs a { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; padding: 0 10px; border-radius: 999px; text-decoration: none; color: #a9af9e; font-size: 13px; font-weight: 600; white-space: nowrap; transition: flex-grow 320ms var(--ease), background-color 240ms var(--ease), color 240ms var(--ease); }
-.tabs a span { display: none; }
-.tabs a.active { flex-grow: 2.2; background: var(--lime); color: var(--ink); }
-.tabs a.active span { display: inline; animation: tab-in 260ms var(--ease) both; }
+.tabs a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 0 4px; border-radius: 999px; text-decoration: none; color: #b7bdab; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: background-color 240ms var(--ease), color 240ms var(--ease); }
+.tabs a span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tabs a.active { background: var(--lime); color: var(--ink); }
+.tabs a.active svg { animation: tab-in 260ms var(--ease) both; }
 .tabs a:active { transform: scale(0.96); }
-.tabs svg { width: 22px; height: 22px; flex: none; }
-@keyframes tab-in { from { opacity: 0; transform: translateX(-4px); } }
+.tabs svg { width: 21px; height: 21px; flex: none; }
+@keyframes tab-in { from { transform: translateY(3px); } }
 
 .fault-sum { display: grid; gap: 6px; }
 .faults { background: transparent; border: 0; display: grid; gap: 12px; }
@@ -104,7 +105,8 @@
 .bars i { align-self: end; min-height: 6px; width: 100%; max-width: 44px; border-radius: 8px 8px 3px 3px; }
 
 /* Sheet */
-.sheet-wrap { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 20; pointer-events: none; visibility: hidden; transition: visibility 0s linear 280ms; }
+.sheet-wrap.open { visibility: visible; transition: none; }
 .sheet-wrap.open { pointer-events: auto; }
 .sheet-scrim { position: absolute; inset: 0; background: rgba(20, 48, 31, .32); opacity: 0; transition: opacity 240ms var(--ease); }
 .sheet-wrap.open .sheet-scrim { opacity: 1; }

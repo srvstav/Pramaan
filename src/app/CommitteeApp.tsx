@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import type { Key, MonthDocs, Township } from '../lib/model'
-import { FEE_PER_HOME, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
+import { IND, KEYS, TOLERANCE, feeFor, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
 import { store, useTownship, useTownships } from '../lib/store'
 import { G, Icon, IndIcon, Scale } from '../ui/bits'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
@@ -107,7 +107,7 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
       {openFaults.length > 0 && (
         <Link to="/app/faults" className="money">
           <span className="mono money-n">{lakh(openFaults.reduce((s, f) => s + f.rupeesPerYear, 0))}</span>
-          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee is {lakh(t.homes * FEE_PER_HOME)} a year.</span>
+          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee comes to {lakh(feeFor(t.homes, openFaults.reduce((s, f) => s + f.rupeesPerYear, 0)))} a year: ₹300 a home plus 20% of these savings.</span>
         </Link>
       )}
     </main>
@@ -139,7 +139,7 @@ function Bills({ t }: { t: Township }) {
             <span className="li-i"><IndIcon k={d.ind} /></span>
             <span className="li-t"><b>{d.title}</b><span>{ok ? d.summary(rec!) : d.needs}</span>
               {chk && <span className={`tag ${chk.ok ? 'tag-ok' : 'tag-warn'}`}>{chk.text}</span>}</span>
-            {ok ? <span className="done"><Icon.check /></span> : <span className="btn btn-lime btn-sm">Upload</span>}
+            {ok ? <span className={`done ${chk && !chk.ok ? 'warn' : ''}`} aria-label={chk && !chk.ok ? 'Uploaded, needs attention' : 'Uploaded and matched'}>{chk && !chk.ok ? '!' : <Icon.check />}</span> : <span className="btn btn-lime btn-sm">Upload</span>}
           </button></li>) })}
       </ul>
       <Sheet open={edit !== null} onClose={() => setEdit(null)} title={edit ? `${DOCS.find(d => d.key === edit)!.title}, ${monthLabel(m)}` : ''}>

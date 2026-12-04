@@ -2,10 +2,11 @@
 // and its sources, laid out so a judge can check each figure.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Key, QuarterResult, Township } from '../lib/model'
-import { IND, KEYS, MONTH, fmt, gradeMonth, monthLabel, rupees } from '../lib/model'
+import { FEE_BASE, FEE_SHARE, IND, feeFor, KEYS, MONTH, fmt, gradeMonth, lakh, monthLabel, rupees } from '../lib/model'
 import { FACTORS, weightsFor } from '../lib/score'
 import { ASSUMPTIONS } from '../lib/assumptions'
 import { findAnomalies } from '../lib/anomaly'
+import type { Anomaly } from '../lib/anomaly'
 import { roundRs } from '../lib/report'
 import { useTownships } from '../lib/store'
 import { G, IndIcon } from '../ui/bits'
@@ -17,6 +18,19 @@ const SERIES: Record<string, string> = { water: 'var(--s1)', energy: 'var(--s2)'
 const short = (ym: string) => MONTH[+ym.slice(5) - 1]
 /** True when every record for the period is in, so its grade is final. */
 const complete = (r: QuarterResult) => KEYS.every(k => r.readings[k].na || r.readings[k].value !== null)
+
+/** Spend above the A level for a year, from the months whose bills are all in. */
+export function yearGap(t: Township) {
+  const ms = t.months.map(m => gradeMonth(t, m.month)).filter(r => r.loss.uncounted.length === 0)
+  return ms.length ? (ms.reduce((s, r) => s + r.loss.total, 0) / ms.length) * 12 : 0
+}
+
+/** Findings grouped by measure: the strongest one, plus the other months that showed the same thing. */
+function groupFaults(list: Anomaly[]) {
+  const by = new Map<Key, { a: Anomaly; also: string[] }>()
+  for (const a of list) { const g = by.get(a.key); if (!g) by.set(a.key, { a, also: [] }); else if (a.month !== g.a.month) g.also.push(a.month) }
+  return [...by.values()]
+}
 
 /** Width of an element, kept current as it resizes. */
 function useWidth<T extends HTMLElement>() {
@@ -38,12 +52,22 @@ export default function Analytics() {
   const graded = useMemo(() => months.map(m => ({ m, r: gradeMonth(t, m) })), [t])
   const last = graded[graded.length - 1]
   const lastFull = [...graded].reverse().find(g => complete(g.r)) ?? last
-  const yearLoss = graded.reduce((s, g) => s + g.r.loss.total, 0)
-  const faults = useMemo(() => findAnomalies(t).slice(0, 6), [t])
+  const gap = yearGap(t)
+  const found = useMemo(() => findAnomalies(t), [t])
+  const faults = groupFaults(found.filter(a => a.kind !== 'waiting'))
+  const waiting = found.filter(a => a.kind === 'waiting')
+  const flagOf = (k: Key) => faults.find(g => g.a.key === k)
+  const toVisit = faults.filter(g => !t.faults.some(f => f.key === g.a.key))
+  const waitName = (a: Anomaly) => a.id.endsWith('-lab') ? 'the pollution board lab test' : `the ${IND[a.key].name.toLowerCase()} records`
+  const pick = (v: string) => { setId(v); document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }) }
   return (
     <section className="an wrap" id="analytics">
       <h2 className="h2" data-r>Every number, township by township.</h2>
-      <p className="lead" data-r>This is the view a committee, a bank or a judge would use. Pick a township to see each month’s grade, where its money went and every reading behind it.</p>
+      <p className="lead" data-r>This is the full view that a committee, a bank or a judge would use. Pick a township to see each month’s grade, where its money went and every reading behind it.</p>
+
+      <nav className="an-jump" aria-label="Analytics sections">
+        {[['an-trend', 'Grade and money'], ['an-read', 'Every reading'], ['an-faults', 'Faults'], ['an-ladder', 'Savings and fee'], ['an-compare', 'Compare'], ['an-model', 'Grading model'], ['sources', 'Sources']].map(([h, l]) => <a key={h} href={'#' + h}>{l}</a>)}
+      </nav>
 
       <div className="an-pick" role="tablist" aria-label="Township">
         {all.map(x => <button key={x.id} role="tab" aria-selected={x.id === t.id} className={x.id === t.id ? 'on' : ''} onClick={() => setId(x.id)}>{x.name}<small>{x.homes.toLocaleString('en-IN')} homes</small></button>)}
@@ -52,37 +76,75 @@ export default function Analytics() {
       <div className="an-kpis">
         <div className="kpi kpi-dark"><span>Grade, {monthLabel(lastFull.m)}</span><b className="kpi-g">{lastFull.r.overall}</b><small>{Math.round(lastFull.r.score.score)} out of 100</small></div>
         <div className="kpi"><span>Above the A level, {monthLabel(lastFull.m)}</span><b className="num">{roundRs(lastFull.r.loss.total)}</b><small>{rupees(lastFull.r.loss.total / t.homes)} for each home</small></div>
-        <div className="kpi"><span>Above the A level, {months.length} months</span><b className="num">{roundRs(yearLoss)}</b><small>{rupees(yearLoss / t.homes)} for each home</small></div>
-        <div className="kpi"><span>Faults the finder flagged</span><b className="num">{faults.length}</b><small>{t.faults.length ? `${t.faults.filter(f => !f.fixed).length} confirmed by inspection` : 'No inspection yet'}</small></div>
+        <div className="kpi"><span>Above the A level, a year</span><b className="num">{lakh(gap)}</b><small>{rupees(gap / t.homes)} for each home</small></div>
+        <div className="kpi"><span>Faults found</span><b className="num">{t.faults.length + toVisit.length}</b><small>{t.faults.length} confirmed on site, {toVisit.length} waiting for an inspector</small></div>
       </div>
 
-      <div className="an-grid">
+      <div className="an-grid" id="an-trend">
         <figure className="an-card">
-          <figcaption><b>Score each month</b><span>The line shows the weighted score and the shaded bands are the grades. A hollow point is a month still waiting for records.</span></figcaption>
+          <figcaption><b>Score each month</b><span>The line is the weighted score and the shaded bands are the grades. The dashed end leads to a month whose records are still coming in.</span></figcaption>
           <ScoreChart data={graded} />
         </figure>
         <figure className="an-card">
-          <figcaption><b>Money spent above the A level</b><span>Each bar is one month, split by measure, priced at this township’s own bills.</span></figcaption>
+          <figcaption><b>Money spent above the A level</b><span>Each bar is one month, split by measure and priced at this township’s own water and power rates.</span></figcaption>
           <MoneyChart data={graded} />
           <ul className="an-legend">{MONEY_KEYS.map(k => <li key={k}><i style={{ background: SERIES[k] }} />{IND[k].name}</li>)}</ul>
         </figure>
       </div>
 
-      <figure className="an-card an-wide">
+      <figure className="an-card an-wide" id="an-read">
         <figcaption><b>Every reading</b><span>The last six months for each measure, with its grade. A dash means the record has not come in yet.</span></figcaption>
         <ReadingsTable t={t} data={graded.slice(-6)} />
       </figure>
 
-      {faults.length > 0 && <figure className="an-card an-wide">
-        <figcaption><b>What the fault finder flagged</b><span>Each flag compares a month with this township’s own last six months, or checks two records against each other.</span></figcaption>
-        <ul className="an-faults">{faults.map(a => <li key={a.id}><span className="mc-i"><IndIcon k={a.key} /></span><div><b>{a.title}</b><p>{a.detail}</p><small>{monthLabel(a.month)} · {a.cause}</small></div><span className={`an-lv ${a.level}`}>{a.level === 'high' ? 'Strong' : 'Worth a look'}</span></li>)}</ul>
-      </figure>}
+      <figure className="an-card an-wide" id="an-faults">
+        <figcaption><b>Faults, from flag to fix</b><span>The finder compares each month with the township’s own last six months and checks each pair of records. A flag sends an inspector, and only what the inspector confirms reaches the residents’ Fixes list with its cost.</span></figcaption>
+        {t.faults.length + toVisit.length ? <ul className="an-faults">
+          {t.faults.map(f => { const g = flagOf(f.key); return <li key={f.id}><span className="mc-i"><IndIcon k={f.key} /></span><div><b>{f.title}</b><p>{f.found}</p><small>{g ? `Flagged by the finder: ${g.a.title.toLowerCase()}. ` : ''}Fix: {f.fix} Worth {lakh(f.rupeesPerYear)} a year, repair {lakh(f.repairRs)} once.</small></div><span className={`an-lv ${f.fixed ? 'medium' : 'high'}`}>{f.fixed ? 'Fixed' : 'Confirmed'}</span></li> })}
+          {toVisit.map(({ a, also }) => <li key={a.id}><span className="mc-i"><IndIcon k={a.key} /></span><div><b>{a.title}</b><p>{a.detail}</p><small>{monthLabel(a.month)}{also.length ? `, also ${also.map(monthLabel).join(', ')}` : ''} · {a.cause}</small></div><span className="an-lv medium">Inspector to visit</span></li>)}
+        </ul>
+          : <p className="an-note">Nothing unusual in {t.name}’s last twelve months.</p>}
+        {waiting.length > 0 && <p className="an-wait"><b>Waiting for records.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 ? 'are' : 'is'} still to come. These are not faults, but the month stays provisional until they arrive.</p>}
+      </figure>
 
-      <Compare all={all} />
+      <Ladder t={t} gap={gap} />
+      <Compare all={all} onPick={pick} />
       <Model />
       <Sources />
-      <Built />
     </section>
+  )
+}
+
+/** The chain from money wasted to what each family keeps, for one township, so every rupee claim can be traced. */
+function Ladder({ t, gap }: { t: Township; gap: number }) {
+  const confirmed = t.faults.reduce((s, f) => s + f.rupeesPerYear, 0)
+  const repair = t.faults.reduce((s, f) => s + f.repairRs, 0)
+  const fee = feeFor(t.homes, confirmed)
+  const inspected = t.faults.length > 0
+  const net1 = confirmed - repair - fee, net2 = confirmed - fee
+  const rows: [string, number, string][] = [
+    ['Spent above the A level', gap, 'What this township spends in a year beyond what an A-grade township of its size would, at its own rates.'],
+    ['Confirmed by inspection', confirmed, inspected ? `${t.faults.length} faults an inspector found, each priced at the township’s rates.` : 'No inspection yet. This is the number the first inspection sets.'],
+    ['Still to explain', Math.max(0, gap - confirmed), 'The part of the gap no fault explains yet. The fault finder keeps watching it each month.'],
+  ]
+  return (
+    <figure className="an-card an-wide" id="an-ladder">
+      <figcaption><b>From money wasted to what families keep</b><span>Every rupee figure on this site comes from this chain. The fee is {rupees(FEE_BASE)} a home a year plus {FEE_SHARE * 100}% of the savings the inspection confirms, paid by the residents’ association.</span></figcaption>
+      <div className="lad">
+        <ol className="lad-rows">{rows.map(([h, v, p]) => <li key={h}><div><b>{h}</b><p>{p}</p></div><span className="num">{lakh(v)}</span></li>)}</ol>
+        <div className="lad-net">
+          <div><small>Repairs, once</small><b className="num">−{lakh(repair)}</b></div>
+          <div><small>Pramaan fee, a year</small><b className="num">−{lakh(fee)}</b><em>{lakh(FEE_BASE * t.homes)} base + {lakh(FEE_SHARE * confirmed)} share</em></div>
+          <div className={net1 >= 0 ? 'pos' : 'neg'}><small>Left with residents, first year</small><b className="num">{net1 < 0 ? '−' : ''}{lakh(Math.abs(net1))}</b></div>
+          <div className={net2 >= 0 ? 'pos' : 'neg'}><small>Left with residents, each year after</small><b className="num">{net2 < 0 ? '−' : ''}{lakh(Math.abs(net2))}</b><em>{rupees(net2 / t.homes)} a home</em></div>
+        </div>
+      </div>
+      <p className="an-note">{gap < FEE_BASE * t.homes
+        ? `${t.name} already runs close to the A level, so there is little waste to recover and it pays only the base fee. That buys proof rather than savings: a measured grade that buyers and banks can rely on.`
+        : !inspected
+          ? `${t.name} has not been inspected yet, so nothing is counted as saved. If the inspection confirmed half the gap, as at Narmada Greens, that would be ${lakh(gap / 2)} a year, leaving ${lakh(gap / 2 - feeFor(t.homes, gap / 2))} with residents after the fee.`
+          : `Fixing what the inspector confirmed recovers ${Math.round((confirmed / gap) * 100)}% of the gap. The repairs pay for themselves in about ${Math.max(1, Math.round((repair / confirmed) * 12))} months.`}</p>
+    </figure>
   )
 }
 
@@ -97,7 +159,9 @@ function ScoreChart({ data }: { data: Row[] }) {
   const x = (i: number) => pl + (i * (w - pl - pr)) / Math.max(1, data.length - 1)
   const y = (v: number) => pt + (1 - v / 100) * (h - pt - pb)
   const bands = [[80, 100, 'A'], [65, 80, 'B'], [50, 65, 'C'], [35, 50, 'D'], [0, 35, 'E']] as const
-  const d = data.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.r.score.score)}`).join('')
+  const lastDone = data.reduce((j, p, i) => (complete(p.r) ? i : j), 0)
+  const d = data.slice(0, lastDone + 1).map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.r.score.score)}`).join('')
+  const dTail = data.slice(lastDone).map((p, i) => `${i ? 'L' : 'M'}${x(lastDone + i)},${y(p.r.score.score)}`).join('')
   return (
     <div ref={ref} className="an-fig" onPointerLeave={() => setHi(null)}
       onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.round(((e.clientX - r.left - pl) / (w - pl - pr)) * (data.length - 1)); setHi(Math.max(0, Math.min(data.length - 1, i))) }}>
@@ -105,6 +169,7 @@ function ScoreChart({ data }: { data: Row[] }) {
         {bands.map(([a, b, g], i) => <g key={g}><rect x={pl} y={y(b)} width={w - pl - pr} height={y(a) - y(b)} fill={i % 2 ? 'var(--band-2)' : 'var(--band-1)'} /><text x={pl - 10} y={(y(a) + y(b)) / 2 + 4} className="an-ax" textAnchor="end">{g}</text></g>)}
         {data.map((p, i) => (w > 520 || i % 2 === 0) && <text key={p.m} x={x(i)} y={h - 8} className="an-ax" textAnchor="middle">{short(p.m)}</text>)}
         <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {lastDone < data.length - 1 && <path d={dTail} fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />}
         {data.map((p, i) => <circle key={p.m} cx={x(i)} cy={y(p.r.score.score)} r={hi === i ? 6 : 4} fill={complete(p.r) ? 'var(--ink)' : '#fff'} stroke={complete(p.r) ? '#fff' : 'var(--ink)'} strokeWidth="2" />)}
         {hi !== null && <line x1={x(hi)} x2={x(hi)} y1={pt} y2={h - pb} stroke="var(--ink-3)" strokeDasharray="3 3" />}
       </svg>
@@ -169,19 +234,19 @@ function ReadingsTable({ t, data }: { t: Township; data: Row[] }) {
 
 /* ---------- comparison, model, sources ---------- */
 
-function Compare({ all }: { all: Township[] }) {
+function Compare({ all, onPick }: { all: Township[]; onPick: (id: string) => void }) {
   const rows = all.map(t => {
     const ms = t.months.map(m => gradeMonth(t, m.month))
     const r = [...ms].reverse().find(complete) ?? ms[ms.length - 1]
     return { t, r, worst: r.score.drags[0] }
   })
   return (
-    <figure className="an-card an-wide">
-      <figcaption><b>The three townships side by side</b><span>Each township’s latest month with every record in.</span></figcaption>
+    <figure className="an-card an-wide" id="an-compare">
+      <figcaption><b>The three townships side by side</b><span>Each township’s latest month with every record in. Pick a row to open it above.</span></figcaption>
       <div className="scroll"><table className="an-t">
-        <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Above A level</th><th className="r">Per home</th><th>Pulls the grade down most</th></tr></thead>
+        <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Above A level, a year</th><th className="r">Per home</th><th>Pulls the grade down most</th></tr></thead>
         <tbody>{rows.map(({ t, r, worst }) => (
-          <tr key={t.id}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{roundRs(r.loss.total)}</td><td className="r num">{rupees(r.loss.total / t.homes)}</td><td>{IND[worst].name}</td></tr>))}
+          <tr key={t.id} className="an-row" tabIndex={0} onClick={() => onPick(t.id)} onKeyDown={e => e.key === 'Enter' && onPick(t.id)}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{yearGap(t) < 1e5 ? rupees(yearGap(t)) : lakh(yearGap(t))}</td><td className="r num">{rupees(yearGap(t) / t.homes)}</td><td>{IND[worst].name}</td></tr>))}
         </tbody>
       </table></div>
     </figure>
@@ -190,7 +255,7 @@ function Compare({ all }: { all: Township[] }) {
 
 function Model() {
   return (
-    <figure className="an-card an-wide">
+    <figure className="an-card an-wide" id="an-model">
       <figcaption><b>How the five measures are weighted</b><span>Weight = 0.4 × money + 0.3 × health and legal risk + 0.3 × environmental harm, scaled so the five add up to 100%. Money comes from the sourced savings; health and environment are our judgement, shown here so anyone can challenge them.</span></figcaption>
       <div className="scroll"><table className="an-t">
         <thead><tr><th>Measure</th><th className="r">Money</th><th className="r">Health and legal</th><th className="r">Environment</th><th className="r">Weight</th><th>Why</th></tr></thead>
@@ -222,7 +287,7 @@ function Sources() {
   )
 }
 
-function Built() {
+export function Built() {
   const items = [
     ['Bill reader', 'Reads figures from PDF bills with pdf.js and from photos with Tesseract OCR. The facility manager confirms each one.'],
     ['Second-record check', 'Matches each bill with its bank payment, the plant report with its lab test, and the inverter with the solar meter, within 8%.'],
@@ -234,7 +299,7 @@ function Built() {
     ['Android build', 'Built with Capacitor on every change, so the latest APK is always ready to install.'],
   ]
   return (
-    <figure className="an-card an-wide" id="built">
+    <figure className="an-card an-wide">
       <figcaption><b>What we built</b><span>Everything on this site runs on working code, and the sample townships go through the same steps a real one would.</span></figcaption>
       <ol className="an-built">{items.map(([h, p], i) => <li key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{h}</b><p>{p}</p></li>)}</ol>
     </figure>

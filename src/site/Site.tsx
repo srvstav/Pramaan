@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
-import { FEE_PER_HOME, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
+import { FEE_BASE, FEE_SHARE, feeFor, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, monthReport, roundRs, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon, Logo } from '../ui/bits'
@@ -15,7 +15,7 @@ const W = weightsFor(KEYS)
 const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 import '../resident/resident.css'
 import './site.css'
-import Analytics from './Analytics'
+import Analytics, { Built } from './Analytics'
 
 /* ---------- small motion helpers ---------- */
 
@@ -110,10 +110,10 @@ function Hero() {
       <div className="wrap hero-copy">
         <span className="hero-pill" data-r><span className="live-dot" />For housing townships in Indore</span>
         <h1 className="display" data-r>Every home sees where the maintenance <span className="ink-grad">money</span> goes.</h1>
-        <p className="lead" data-r>Pramaan reads the bills your township already pays, checks each one against a second record, and sends every family the same short report each month.</p>
+        <p className="lead" data-r>Pramaan reads the bills your township already pays, checks each one against a record kept by someone else, and sends every family the same short report each month.</p>
         <div className="cta" data-r>
           <Link to="/home" className="btn btn-ink btn-lg">Open the resident app<Icon.chev /></Link>
-          <a href="#measures" className="btn btn-glass btn-lg">See what we check</a>
+          <a href="#analytics" className="btn btn-glass btn-lg">See the full analytics</a>
         </div>
       </div>
 
@@ -291,18 +291,26 @@ function SCard({ i, n, p, dark, children }: { i: number; n: number; p: MotionVal
 
 function Flow() {
   const steps = [
-    { n: '01', h: 'Bills go in', p: 'Your facility manager uploads the month’s bills and the bank statement.' },
-    { n: '02', h: 'Each one is checked', p: 'Every bill is matched with its payment, and the sewage plant report with its lab test.' },
-    { n: '03', h: 'Anything odd is flagged', p: 'Pramaan compares the month with your township’s own past and flags what looks wrong.' },
-    { n: '04', h: 'Every home hears', p: 'Every family gets the same report on the same day, in the app and on WhatsApp.' },
+    { n: '01', h: 'Records come in', p: 'The facility manager uploads the month’s bills, plant reports and the society bank statement.', sys: 'Bill reader: pdf.js for PDFs, Tesseract for photos. The manager confirms each figure.' },
+    { n: '02', h: 'Each one is checked', p: 'Every figure is matched with a record kept by a different party: the bank, the pollution board lab or the solar meter.', sys: 'Within 8% they agree. Beyond that, the worse figure counts and an inspector is sent.' },
+    { n: '03', h: 'The month is graded', p: 'Each measure scores 0 to 100, the scores are weighted, and the waste is priced at the township’s own rates.', sys: 'Weighted score, four caps, and a fault finder that compares the month with the township’s own past.' },
+    { n: '04', h: 'Every home hears', p: 'Every family gets the same report on the same day, in the app and on WhatsApp.', sys: 'Sent straight from the records, so nobody can edit it on the way.' },
+  ]
+  const guards = [
+    { h: 'Two records for every number', p: 'A bill is only believed when a payment, a lab test or a meter kept by someone else agrees with it.' },
+    { h: 'A gap counts against the township', p: 'When the two records disagree, the grade uses the worse one, so hiding a bill never helps.' },
+    { h: 'A missing record scores E', p: 'And the grade is held at C until it arrives, so skipping an upload never helps either.' },
+    { h: 'Any resident can question a number', p: '“I doubt this” sends the number back to its original bill. If the doubt stays, an inspector visits.' },
   ]
   return (
     <section className="flow" id="how">
       <div className="wrap">
         <h2 className="h2" data-r>How a bill becomes a grade.</h2>
         <ol className="flow-steps">
-          {steps.map((s, i) => <li key={s.n} data-r style={{ transitionDelay: `${i * 90}ms` }}><span className="flow-n">{s.n}</span><h3>{s.h}</h3><p>{s.p}</p></li>)}
+          {steps.map((s, i) => <li key={s.n} data-r style={{ transitionDelay: `${i * 90}ms` }}><span className="flow-n">{s.n}</span><h3>{s.h}</h3><p>{s.p}</p><small className="flow-sys">{s.sys}</small></li>)}
         </ol>
+        <h3 className="flow-h" data-r>Why the grade is hard to fake</h3>
+        <ul className="guards">{guards.map((g, i) => <li key={g.h} data-r style={{ transitionDelay: `${i * 70}ms` }}><b>{g.h}</b><p>{g.p}</p></li>)}</ul>
       </div>
     </section>
   )
@@ -346,8 +354,9 @@ function Report() {
 /* ---------- money ---------- */
 
 function Calculator() {
+  const ref = useTownships()[0]
   const [homes, setHomes] = useState(1000)
-  const save = homes * SAVINGS_PER_HOME, fee = homes * FEE_PER_HOME, net = save - fee
+  const save = homes * SAVINGS_PER_HOME, fee = feeFor(homes, save), net = save - fee
   const pct = ((homes - 200) / (3000 - 200)) * 100
   return (
     <section className="calc wrap" id="money">
@@ -358,14 +367,14 @@ function Calculator() {
             <span>Homes in the township <b className="num">{homes.toLocaleString('en-IN')}</b></span>
             <input type="range" min={200} max={3000} step={50} value={homes} onChange={e => setHomes(+e.target.value)} style={{ ['--p' as string]: `${pct}%` }} />
           </label>
-          <p className="note">This assumes Indore municipal water at ₹24.70 per kL and electricity at ₹7.24 per unit, with 15% less water, 10% less electricity and 10% more solar output. Your township’s real figure comes from its own bills.</p>
+          <p className="note">This is the planning estimate: 15% less water, 10% less common-area electricity and 10% more solar output, priced at Indore’s ₹24.70 per kL and ₹7.24 per unit. A real township’s figure is what its inspection confirms. For {ref.name} that is {rupees(ref.faults.reduce((a, f) => a + f.rupeesPerYear, 0) / ref.homes)} a home a year, shown step by step in <a href="#an-ladder">Savings and fee</a>.</p>
         </div>
         <div className="calc-r">
           <div className="big num">{lakh(net).replace(' lakh', '')}<small>lakh a year</small></div>
           <p className="big-sub">a year stays with residents after Pramaan’s fee, about {rupees(net / homes)} for each home.</p>
           <dl className="ledger">
             <div><dt>Water, electricity and solar saved</dt><dd className="num">{lakh(save)}</dd></div>
-            <div><dt>Pramaan fee at {rupees(FEE_PER_HOME)} a home</dt><dd className="num">−{lakh(fee)}</dd></div>
+            <div><dt>Pramaan fee: {rupees(FEE_BASE)} a home + {FEE_SHARE * 100}% of savings</dt><dd className="num">−{lakh(fee)}</dd></div>
           </dl>
         </div>
       </div>
@@ -375,14 +384,15 @@ function Calculator() {
 
 function Who() {
   const items = [
-    { tag: 'Residents', h: `${rupees(SAVINGS_PER_HOME - FEE_PER_HOME)} a year back for each home`, p: 'And a clear view, every month, of where their maintenance goes.' },
-    { tag: 'Committees', h: 'A list of what to fix first', p: 'Each fault shows what it costs a year, so the money goes where it saves most.' },
+    { tag: 'Residents', h: `${rupees(SAVINGS_PER_HOME - feeFor(1, SAVINGS_PER_HOME))} a year back for each home`, p: 'Families keep 80% of every rupee Pramaan proves, and see each month where the maintenance money goes.' },
+    { tag: 'Committees', h: 'A list of what to fix first', p: 'Each fault shows what it costs a year and what the repair costs, so the money goes where it saves most.' },
     { tag: 'Home buyers', h: 'A measured grade before buying', p: 'Shown next to the grade the builder promised.' },
     { tag: 'Banks', h: 'Proof that green loans are used well', p: `RBI’s 2023 green deposit rules ask for independent checks. We propose to do them for ${rupees(1200)} per loan a year.` },
   ]
   return (
     <section className="who wrap" id="who">
       <h2 className="h2" data-r>Who pays, and what they get.</h2>
+      <p className="lead" data-r>Residents pay {rupees(FEE_BASE)} a home a year, plus {FEE_SHARE * 100}% of the savings an inspection proves. Pramaan earns more only when it finds real waste, and a township with little to fix pays only the base.</p>
       <div className="who-grid">{items.map((x, i) => <article key={x.tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><span className="tag">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></article>)}</div>
     </section>
   )
@@ -426,39 +436,65 @@ function jump(e: React.MouseEvent) {
   document.getElementById(h.slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
+const SECTIONS: [string, string][] = [['measures', 'What we grade'], ['how', 'How it works'], ['analytics', 'Analytics'], ['money', 'Business model'], ['built', 'What we built'], ['sources', 'Sources']]
+
+/** Which section is on screen, for the nav, plus how far down the page the reader is. */
+function useSpy() {
+  const [on, setOn] = useState('')
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    const f = () => {
+      const y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight
+      setP(h > 0 ? y / h : 0)
+      let cur = ''
+      for (const [id] of SECTIONS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.35) cur = id }
+      setOn(cur)
+    }
+    f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f)
+    return () => { window.removeEventListener('scroll', f); window.removeEventListener('resize', f) }
+  }, [])
+  return [on, p] as const
+}
+
 export default function Site() {
   useReveal()
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => { const f = () => setScrolled(window.scrollY > 12); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f) }, [])
+  const [on, p] = useSpy()
+  const scrolled = p > 0.002
   return (
     <div className="site" onClick={jump}>
       <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-in">
           <Link to="/" aria-label="Pramaan home"><Logo /></Link>
-          <nav className="nav-links">
-            <a href="#measures">What we grade</a><a href="#analytics">Analytics</a><a href="#how">How it works</a><a href="#money">Savings</a><a href="#sources">Sources</a>
+          <nav className="nav-links" aria-label="Sections">
+            {SECTIONS.map(([id, l]) => <a key={id} href={'#' + id} className={on === id ? 'on' : ''} aria-current={on === id ? 'location' : undefined}>{l}</a>)}
           </nav>
-          <Link to="/app" className="btn btn-ink btn-sm">Committee login</Link>
+          <Link to="/app" className="btn btn-ink btn-sm">Committee app</Link>
         </div>
+        <nav className="nav-strip" aria-label="Sections">
+          {SECTIONS.map(([id, l]) => <a key={id} href={'#' + id} className={on === id ? 'on' : ''}>{l}</a>)}
+        </nav>
+        <i className="nav-prog" style={{ transform: `scaleX(${p})` }} aria-hidden />
       </header>
       <Hero />
       <Marquee />
       <Stakes />
       <Measures />
-      <Analytics />
       <Flow />
       <Report />
+      <Analytics />
       <Calculator />
       <Who />
+      <section className="wrap built-s" id="built"><Built /></section>
       <Lookup />
       <section className="end">
         <div className="wrap end-in">
           <h2 className="display end-h" data-r>Start with last quarter’s bills.</h2>
-          <p className="lead" data-r>Upload them today and see your township’s first grade, the faults behind it and what each one costs.</p>
+          <p className="lead" data-r>Upload them and see your township’s first grade, the faults behind it and what each one costs.</p>
           <div className="cta" data-r><Link to="/app" className="btn btn-pista btn-lg">Open the committee app<Icon.chev /></Link><Link to="/home" className="btn btn-ghost-l btn-lg">Resident app</Link></div>
           <footer className="foot"><Logo light /><span>Made by Team Pramaan, Manipal University Jaipur, for MFSS SUSTAIN-AI 2026 at IIT Indore. Townships shown are sample data.</span></footer>
         </div>
       </section>
+      <button className={`to-top ${p > 0.08 ? 'show' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to the top"><Icon.chev /></button>
     </div>
   )
 }

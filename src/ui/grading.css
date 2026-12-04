@@ -99,3 +99,6 @@
 .orb-ink { color: var(--lime); background: radial-gradient(circle at 34% 28%, #5b6150 0%, #23261d 40%, #0b0c08 100%); box-shadow: inset -8px -12px 22px rgba(0,0,0,.5), inset 6px 8px 14px rgba(255,255,255,.18), 0 26px 40px -18px rgba(18, 20, 16, .6); }
 @keyframes orb-bob { 50% { transform: translateY(-14px) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+
+.stk-hint { display: flex; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.stk-hint .mono { color: var(--ink); font-weight: 600; }

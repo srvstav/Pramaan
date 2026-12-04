@@ -44,7 +44,7 @@
 .hero .ink-grad { background: var(--ink); color: var(--lime); }
 .hero-pill { background: rgba(255,255,255,.55) !important; }
 .hero .btn-glass { background: #fff; }
-@media (max-width: 860px) { .hero-bg .orb { display: none; } .hero-bg { height: 640px; } }
+@media (max-width: 860px) { .hero-bg .orb { display: none; } .hero-bg { height: 740px; } }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .9; }
 .b1 { width: 620px; height: 620px; left: -160px; top: -120px; background: radial-gradient(circle, var(--pista-2), transparent 70%); }
 .b2 { width: 720px; height: 720px; right: -220px; top: 120px; background: radial-gradient(circle, var(--mint), transparent 70%); }
@@ -353,3 +353,39 @@
 .ph-tabs { background: #fff; border: 1px solid var(--line); border-radius: 999px; }
 .ph-tabs span { border-radius: 999px; }
 .ph-tabs span.on { background: var(--lime); }
+
+/* ---------- navigation: active section, mobile strip, progress, back to top ---------- */
+.site section[id], .site figure[id] { scroll-margin-top: 96px; }
+.nav-links a.on { background: var(--ink); color: var(--lime); }
+.nav-strip { display: none; }
+.nav-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); transform-origin: left; pointer-events: none; opacity: 0; transition: opacity 300ms var(--ease); }
+.nav.scrolled .nav-prog { opacity: .7; }
+@media (max-width: 920px) {
+  .nav { padding: 10px 12px 0; }
+  .nav-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 4px 10px; margin-top: 4px; }
+  .nav-strip a { flex: none; padding: 7px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); text-decoration: none; background: rgba(255, 255, 255, .7); border: 1px solid rgba(18, 48, 31, .06); }
+  .nav-strip a.on { background: var(--ink); color: var(--lime); }
+  .nav.scrolled { background: rgba(237, 245, 214, .86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .nav.scrolled .nav-in { background: transparent; box-shadow: none; border-color: transparent; }
+  .site section[id], .site figure[id] { scroll-margin-top: 130px; }
+}
+.to-top { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--ink); color: var(--lime); display: grid; place-items: center; cursor: pointer; box-shadow: 0 14px 30px -12px rgba(18, 20, 16, .55); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top svg { transform: rotate(-90deg); width: 20px; height: 20px; }
+
+/* ---------- system: how a bill becomes a grade ---------- */
+.flow-steps li { display: flex; flex-direction: column; }
+.flow-sys { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line-2, #d6dfc0); font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.flow-steps p { margin-bottom: 14px; }
+.flow-h { margin-top: 64px; font-size: 26px; font-weight: 650; letter-spacing: -0.025em; }
+.guards { list-style: none; padding: 0; margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.guards li { padding: 22px; border-radius: 24px; background: var(--ink); color: #c9cfbd; }
+.guards b { display: block; color: var(--lime); font-size: 16.5px; letter-spacing: -0.01em; margin-bottom: 6px; }
+.guards p { font-size: 14.5px; line-height: 1.55; }
+@media (max-width: 1000px) { .guards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .guards { grid-template-columns: 1fr; } }
+.built-s { margin-top: 110px; }
+.note a { color: var(--ink); font-weight: 600; }
+.calc .note a { color: var(--lime); }
+.flow-n { align-self: flex-start; }
+@media (max-width: 920px) { .hero { padding-top: 168px; } }

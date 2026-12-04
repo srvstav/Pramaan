@@ -75,20 +75,28 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
 function Fixes({ t }: { t: Township }) {
   const open = t.faults.filter(f => !f.fixed)
   const save = open.reduce((s, f) => s + f.rupeesPerYear, 0)
+  const repair = open.reduce((s, f) => s + f.repairRs, 0)
+  const list = [...t.faults].sort((a, b) => Number(a.fixed) - Number(b.fixed) || b.rupeesPerYear - a.rupeesPerYear)
   return (
     <main className="screen">
       <header className="top"><h1>Fixes</h1><span className="tag">Sample data</span></header>
-      {t.faults.length === 0 ? <p className="empty-s">No faults found at {t.name} yet.</p> : <>
-        <section className="fx-sum"><b className="mono">{rupees(save / t.homes)}</b><span>a year saved for your home once the {open.length} open {open.length === 1 ? 'fault is' : 'faults are'} fixed</span></section>
+      {t.faults.length === 0 ? <section className="fx-none"><b>No faults confirmed at {t.name} yet.</b><span>When the monthly check spots something unusual, an inspector visits. Anything they confirm appears here with what it costs your home.</span></section> : <>
+        <section className="fx-sum">
+          <b className="mono">{rupees(save / t.homes)}</b>
+          <span>a year back for your home once the {open.length} open {open.length === 1 ? 'fault is' : 'faults are'} fixed.</span>
+          {repair > 0 && <small>The repairs cost {rupees(repair / t.homes)} a home once, so they pay for themselves in about {Math.max(1, Math.round((repair / save) * 12))} months.</small>}
+        </section>
         <ul className="faults">
-          {t.faults.map(f => (
+          {list.map(f => (
             <li key={f.id} className={f.fixed ? 'fixed' : ''}>
               <div className="f-head"><span className="mc-i"><IndIcon k={f.key} /></span><b>{f.title}</b><span className={`tag ${f.fixed ? 'tag-ok' : ''}`}>{f.fixed ? 'Fixed' : 'Open'}</span></div>
               <p>{f.fix}</p>
-              <dl className="f-nums">
-                <div><dt>Wasted</dt><dd>{f.quantity}</dd></div>
-                <div><dt>Your home, a year</dt><dd className="mono">{f.rupeesPerYear ? rupees(f.rupeesPerYear / t.homes) : '₹0, legal duty'}</dd></div>
+              <dl className="f-nums f3">
+                <div><dt>Wasted a year</dt><dd>{f.quantity.replace(/ a year$/, '')}</dd></div>
+                <div><dt>Your share a year</dt><dd className="mono">{f.rupeesPerYear ? rupees(f.rupeesPerYear / t.homes) : '₹0'}</dd></div>
+                <div><dt>Repair, your share</dt><dd className="mono">{f.repairRs ? rupees(f.repairRs / t.homes) : '–'}</dd></div>
               </dl>
+              {!f.rupeesPerYear && <small className="muted">Saves no money because Indore charges waste collection at a flat fee, but on-site composting is a legal duty for large townships.</small>}
             </li>))}
         </ul></>}
     </main>

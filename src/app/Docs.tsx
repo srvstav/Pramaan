@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Key, MonthDocs } from '../lib/model'
 import { TOLERANCE, fmt, rupees } from '../lib/model'
@@ -64,15 +65,17 @@ export const docDone = (m: MonthDocs | undefined, k: DocKey) => !!m?.[k]
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { if (!open) return; const f = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [open, onClose])
-  return (
-    <div className={`sheet-wrap ${open ? 'open' : ''}`} aria-hidden={!open}>
+  // Rendered into <body> so no animated ancestor can become its containing block and leave it on screen.
+  return createPortal(
+    <div className={`sheet-wrap ${open ? 'open' : ''}`} aria-hidden={!open} {...(open ? {} : { inert: '' } as Record<string, string>)}>
       <div className="sheet-scrim" onClick={onClose} />
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="sheet-grab" />
         <header><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close">✕</button></header>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

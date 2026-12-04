@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { Grade, Key, QuarterResult } from '../lib/model'
-import { GRADES, IND, TOLERANCE, fmt, rupees } from '../lib/model'
+import { GRADES, IND, fmt, rupees } from '../lib/model'
 import { BANDS } from '../lib/score'
 import { roundRs } from '../lib/report'
 import { G, IndIcon } from './bits'
@@ -119,6 +119,7 @@ export function CardStack({ items, active, onActive, label }: { items: { id: str
           </button>
         ))}
       </div>
+      <p className="stk-hint" aria-live="polite"><span className="mono">{active + 1} / {n}</span> Swipe the card or tap a measure</p>
     </div>
   )
 }
@@ -165,9 +166,9 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
       </div>
       <MiniScale k={k} v={x.value} />
       <dl className="mc-rows">
-        <div><dt>Above the A level</dt><dd>{money === null ? 'Bill not in yet' : k === 'reuse' ? 'Counted in water' : k === 'waste' ? '₹0, flat city fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
-        <div><dt>Weight · score</dt><dd><b className="mono">{Math.round(r.score.weights[k] * 100)}%</b> weight · <b className="mono">{Math.round(r.score.parts[k])}</b>/100</dd></div>
-        <div><dt>Second record</dt><dd>{x.value === null ? 'Waiting' : x.gap === null ? 'Not needed' : x.flagged ? `${fmt(x.gap * 100, 1)}% apart, over the ${TOLERANCE * 100}% limit` : 'Matches'}</dd></div>
+        <div><dt>Spent above the A level</dt><dd>{money === null ? 'Bill not in yet' : k === 'reuse' ? 'Counted in water' : k === 'waste' ? '₹0, flat city fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
+        <div><dt>Share of the grade</dt><dd><b className="mono">{Math.round(r.score.weights[k] * 100)}%</b>, scored <b className="mono">{Math.round(r.score.parts[k])}</b> of 100</dd></div>
+        <div><dt>Checked against a second record</dt><dd>{x.value === null ? 'Waiting' : x.gap === null ? 'Not needed' : x.flagged ? `${fmt(x.gap * 100, 1)}% apart, so the worse counts` : 'They match'}</dd></div>
       </dl>
       {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the records' : 'See the records'}</button>}
     </article>

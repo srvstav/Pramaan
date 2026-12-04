@@ -24,6 +24,8 @@ export interface Anomaly {
   cause: string
   level: 'high' | 'medium'
   score: number
+  /** A fault is something going wrong on site; waiting means a record has not come in yet. */
+  kind?: 'fault' | 'waiting'
 }
 
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2 }
@@ -55,7 +57,7 @@ export function findAnomalies(t: Township): Anomaly[] {
       const rec = t.months[i]
       if (r.flagged && r.gap !== null) out.push({ id: `${k}-${m}-gap`, key: k, month: m, level: 'high', score: 10 + r.gap * 10,
         title: `${d.name}: two records disagree`, detail: `The two records differ by ${fmt(r.gap * 100, 1)}%, above the ${TOLERANCE * 100}% limit. The worse figure is used.`, cause: 'An inspector compares the original bill with the bank payment or meter.' })
-      if (k === 'reuse' && rec.stp && rec.stp.labTest !== 'pass') out.push({ id: `${k}-${m}-lab`, key: k, month: m, level: 'high', score: 60,
+      if (k === 'reuse' && rec.stp && rec.stp.labTest !== 'pass') out.push({ id: `${k}-${m}-lab`, key: k, month: m, level: 'high', score: 60, kind: rec.stp.labTest === 'fail' ? 'fault' : 'waiting',
         title: rec.stp.labTest === 'fail' ? 'Treated water failed the lab test' : 'Lab test of treated water still to come',
         detail: rec.stp.labTest === 'fail' ? 'The pollution board lab test is outside the discharge limits, so reuse counts as zero for this month.' : 'Reuse is counted once the pollution board lab test confirms the water meets the limits.',
         cause: 'Check the plant’s blowers, sludge removal and chlorination.' })
@@ -84,7 +86,7 @@ export function findAnomalies(t: Township): Anomaly[] {
   // Missing documents in the latest month.
   const last = graded[graded.length - 1]
   if (last) for (const k of Object.keys(IND) as Key[]) if (!last.readings[k].na && last.readings[k].value === null)
-    out.push({ id: `${k}-missing`, key: k, month: months[months.length - 1], level: 'medium', score: 2.5, title: `${IND[k].name}: document still to be uploaded`, detail: 'The measure scores E until the document arrives.', cause: 'A reminder goes to the facility manager.' })
+    out.push({ id: `${k}-missing`, key: k, month: months[months.length - 1], level: 'medium', score: 2.5, kind: 'waiting', title: `${IND[k].name}: document still to be uploaded`, detail: 'The measure scores E until the document arrives.', cause: 'A reminder goes to the facility manager.' })
   // One finding per measure and month, keeping the strongest. A record failure explains the jump that
   // comes with it, and a drift is dropped when a sharper finding already explains the same measure.
   const best = new Map<string, Anomaly>()
