@@ -74,7 +74,8 @@ export function sampleTownships(): Township[] {
         '2026-Q1': { water: 121, reuse: 61, energy: 39, solar: 91, waste: 68 },
         '2026-Q2': { water: 119, reuse: 63, energy: 38, solar: 90, waste: 70 },
         '2026-Q3': { water: 118, reuse: 64, energy: 38, solar: 88, waste: 70, labFail: ['2026-08', '2026-09'] },
-      }, '2026-09', 11),
+        '2026-Q4': { water: 117, reuse: 65, energy: 38, solar: 87, waste: 71, labFail: ['2026-10'] },
+      }, '2026-11', 11),
       faults: [],
     },
     {
@@ -82,10 +83,11 @@ export function sampleTownships(): Township[] {
       promised: { water: 'B', reuse: 'B', energy: 'A', solar: 'A', waste: 'B' },
       solarKw: 0,
       months: build(420, 1500, 0, {
-        '2026-Q1': { water: 109, reuse: 56, energy: 28, solar: 0, waste: 66 },
-        '2026-Q2': { water: 108, reuse: 57, energy: 27, solar: 0, waste: 67 },
-        '2026-Q3': { water: 108, reuse: 58, energy: 27, solar: 0, waste: 66, skipWaste: ['2026-09'] },
-      }, '2026-09', 23),
+        '2026-Q1': { water: 117, reuse: 56, energy: 32, solar: 0, waste: 66 },
+        '2026-Q2': { water: 115, reuse: 57, energy: 31, solar: 0, waste: 67 },
+        '2026-Q3': { water: 113, reuse: 58, energy: 31, solar: 0, waste: 66 },
+        '2026-Q4': { water: 112, reuse: 59, energy: 31, solar: 0, waste: 67, skipWaste: ['2026-11'] },
+      }, '2026-11', 23),
       faults: [],
     },
   ]

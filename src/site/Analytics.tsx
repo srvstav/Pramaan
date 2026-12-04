@@ -21,6 +21,9 @@ const short = (ym: string) => MONTH[+ym.slice(5) - 1]
 /** True when every record for the period is in, so its grade is final. */
 const complete = (r: QuarterResult) => KEYS.every(k => r.readings[k].na || r.readings[k].value !== null)
 
+/** Rupees, switching to lakh from ₹1 lakh up. */
+const money = (v: number) => (v >= 1e5 ? lakh(v) : roundRs(v))
+
 /** Spend above the A level for a year, from the months whose bills are all in. */
 export function yearGap(t: Township) {
   const ms = t.months.map(m => gradeMonth(t, m.month)).filter(r => r.loss.uncounted.length === 0)
@@ -78,8 +81,8 @@ export default function Analytics() {
       <div className="an-kpis">
         <div className="kpi kpi-dark"><span>Grade, {monthLabel(lastFull.m)}</span><b className="kpi-g">{lastFull.r.overall}</b><small>{Math.round(lastFull.r.score.score)} out of 100</small></div>
         <div className="kpi"><span>Above the A level, {monthLabel(lastFull.m)}</span><b className="num">{roundRs(lastFull.r.loss.total)}</b><small>{rupees(lastFull.r.loss.total / t.homes)} for each home</small></div>
-        <div className="kpi"><span>Above the A level, a year</span><b className="num">{lakh(gap)}</b><small>{rupees(gap / t.homes)} for each home</small></div>
-        <div className="kpi"><span>Faults found</span><b className="num">{t.faults.length + toVisit.length}</b><small>{t.faults.length} confirmed on site, {toVisit.length} waiting for an inspector</small></div>
+        <div className="kpi"><span>Above the A level, a year</span><b className="num">{money(gap)}</b><small>{rupees(gap / t.homes)} for each home</small></div>
+        <div className="kpi"><span>Faults found</span><b className="num">{t.faults.length + toVisit.length}</b><small>{t.faults.length + toVisit.length === 0 ? 'Nothing unusual in twelve months' : `${t.faults.length} confirmed on site, ${toVisit.length} waiting for an inspector`}</small></div>
       </div>
 
       <div className="an-grid" id="an-trend">
@@ -89,8 +92,8 @@ export default function Analytics() {
         </figure>
         <figure className="an-card">
           <figcaption><b>Money spent above the A level</b><span>Each bar is one month, split by measure and priced at this township’s own water and power rates.</span></figcaption>
-          <MoneyChart data={graded} />
-          <ul className="an-legend">{MONEY_KEYS.map(k => <li key={k}><i style={{ background: SERIES[k] }} />{IND[k].name}</li>)}</ul>
+          <MoneyChart data={graded} name={t.name} />
+          <ul className="an-legend">{MONEY_KEYS.filter(k => !graded[0]?.r.readings[k].na).map(k => <li key={k}><i style={{ background: SERIES[k] }} />{IND[k].name}</li>)}</ul>
         </figure>
       </div>
 
@@ -106,7 +109,7 @@ export default function Analytics() {
           {toVisit.map(({ a, also }) => <li key={a.id}><span className="mc-i"><Ind3D k={a.key} /></span><div><b>{a.title}</b><p>{a.detail}</p><small>{monthLabel(a.month)}{also.length ? `, also ${also.map(monthLabel).join(', ')}` : ''} · {a.cause}</small></div><span className="an-lv medium">Inspector to visit</span></li>)}
         </ul>
           : <p className="an-note">Nothing unusual in {t.name}’s last twelve months.</p>}
-        {waiting.length > 0 && <p className="an-wait"><b>Waiting for records.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 ? 'are' : 'is'} still to come. These are not faults, but the month stays provisional until they arrive.</p>}
+        {waiting.length > 0 && <p className="an-wait"><b>Waiting for records.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 || waitName(waiting[0]).endsWith('records') ? 'are' : 'is'} still to come. These are not faults, but the month stays provisional until they arrive.</p>}
       </figure>
 
       <Ladder t={t} gap={gap} />
@@ -121,30 +124,37 @@ export default function Analytics() {
 function Ladder({ t, gap }: { t: Township; gap: number }) {
   const confirmed = t.faults.reduce((s, f) => s + f.rupeesPerYear, 0)
   const repair = t.faults.reduce((s, f) => s + f.repairRs, 0)
-  const fee = feeFor(t.homes, confirmed)
   const inspected = t.faults.length > 0
-  const net1 = confirmed - repair - fee, net2 = confirmed - fee
+  // Before an inspection nothing is counted as saved, so the outcome is shown as an estimate: half the gap,
+  // which is what the Narmada Greens inspection confirmed.
+  const basis = inspected ? confirmed : gap / 2
+  const fee = feeFor(t.homes, basis)
+  const net1 = basis - repair - fee, net2 = basis - fee
+  const est = inspected ? '' : ', if half is confirmed'
   const rows: [string, number, string][] = [
     ['Spent above the A level', gap, 'What this township spends in a year beyond what an A-grade township of its size would, at its own rates.'],
-    ['Confirmed by inspection', confirmed, inspected ? `${t.faults.length} faults an inspector found, each priced at the township’s rates.` : 'No inspection yet. This is the number the first inspection sets.'],
+    ['Confirmed by inspection', confirmed, inspected ? `${t.faults.length} faults an inspector found, each priced at the township’s rates.` : 'No inspection yet. The first inspection sets this number.'],
     ['Still to explain', Math.max(0, gap - confirmed), 'The part of the gap no fault explains yet. The fault finder keeps watching it each month.'],
   ]
+  const Net = ({ label, v }: { label: string; v: number }) => v >= 0
+    ? <div className="pos"><small>{label}{est}</small><b className="num">{money(v)}</b><em>{rupees(v / t.homes)} a home</em></div>
+    : <div className="cost"><small>Cost of a verified grade{est}</small><b className="num">{money(-v)}</b><em>{rupees(-v / t.homes)} a home a year, for proof buyers and banks can rely on</em></div>
   return (
     <figure className="an-card an-wide" id="an-ladder">
       <figcaption><b>From money wasted to what families keep</b><span>Every rupee figure on this site comes from this chain. The fee is {rupees(FEE_BASE)} a home a year plus {FEE_SHARE * 100}% of the savings the inspection confirms, paid by the residents’ association.</span></figcaption>
       <div className="lad">
-        <ol className="lad-rows">{rows.map(([h, v, p]) => <li key={h}><div><b>{h}</b><p>{p}</p></div><span className="num">{lakh(v)}</span></li>)}</ol>
+        <ol className="lad-rows">{rows.map(([h, v, p]) => <li key={h}><div><b>{h}</b><p>{p}</p></div><span className="num">{money(v)}</span></li>)}</ol>
         <div className="lad-net">
-          <div><small>Repairs, once</small><b className="num">−{lakh(repair)}</b></div>
-          <div><small>Pramaan fee, a year</small><b className="num">−{lakh(fee)}</b><em>{lakh(FEE_BASE * t.homes)} base + {lakh(FEE_SHARE * confirmed)} share</em></div>
-          <div className={net1 >= 0 ? 'pos' : 'neg'}><small>Left with residents, first year</small><b className="num">{net1 < 0 ? '−' : ''}{lakh(Math.abs(net1))}</b></div>
-          <div className={net2 >= 0 ? 'pos' : 'neg'}><small>Left with residents, each year after</small><b className="num">{net2 < 0 ? '−' : ''}{lakh(Math.abs(net2))}</b><em>{rupees(net2 / t.homes)} a home</em></div>
+          <div><small>Repairs, once</small><b className="num">{inspected ? `−${money(repair)}` : 'After inspection'}</b></div>
+          <div><small>Pramaan fee, a year{est}</small><b className="num">−{money(fee)}</b><em>{money(FEE_BASE * t.homes)} base + {money(FEE_SHARE * basis)} share</em></div>
+          {inspected ? <Net label="Left with residents, first year" v={net1} /> : <Net label="Left with residents, a year" v={net2} />}
+          {inspected && <Net label="Left with residents, each year after" v={net2} />}
         </div>
       </div>
-      <p className="an-note">{gap < FEE_BASE * t.homes
-        ? `${t.name} already runs close to the A level, so there is little waste to recover and it pays only the base fee. That buys proof rather than savings: a measured grade that buyers and banks can rely on.`
+      <p className="an-note">{net2 < 0
+        ? `${t.name} already runs close to the A level, so there is little waste to recover. Here the fee buys proof rather than savings: a measured grade that buyers and banks can rely on.`
         : !inspected
-          ? `${t.name} has not been inspected yet, so nothing is counted as saved. If the inspection confirmed half the gap, as at Narmada Greens, that would be ${lakh(gap / 2)} a year, leaving ${lakh(gap / 2 - feeFor(t.homes, gap / 2))} with residents after the fee.`
+          ? `${t.name} has not been inspected yet, so nothing is counted as saved. The figures on the right assume the inspection confirms half the gap, as it did at Narmada Greens.`
           : `Fixing what the inspector confirmed recovers ${Math.round((confirmed / gap) * 100)}% of the gap. The repairs pay for themselves in about ${Math.max(1, Math.round((repair / confirmed) * 12))} months.`}</p>
     </figure>
   )
@@ -180,7 +190,7 @@ function ScoreChart({ data }: { data: Row[] }) {
   )
 }
 
-function MoneyChart({ data }: { data: Row[] }) {
+function MoneyChart({ data, name }: { data: Row[]; name: string }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const [hi, setHi] = useState<number | null>(null)
   const h = 240, pl = 48, pr = 8, pt = 12, pb = 28
@@ -190,6 +200,7 @@ function MoneyChart({ data }: { data: Row[] }) {
   const ticks = Array.from({ length: max / unit + 1 }, (_, i) => i * unit)
   return (
     <div ref={ref} className="an-fig" onPointerLeave={() => setHi(null)}>
+      {data.every(p => p.r.loss.total < 500) && <p className="an-empty"><b>Nothing spent above the A level.</b> {name} used no more water or power than an A-grade township of its size in any month.</p>}
       <svg width={w} height={h} role="img" aria-label="Money spent above the A-grade level each month">
         {ticks.map(v => <g key={v}><line x1={pl} x2={w - pr} y1={y(v)} y2={y(v)} stroke="var(--line)" /><text x={pl - 8} y={y(v) + 4} className="an-ax" textAnchor="end">{v ? `₹${v / 1000}k` : '₹0'}</text></g>)}
         {data.map((p, i) => {
@@ -248,7 +259,7 @@ function Compare({ all, onPick }: { all: Township[]; onPick: (id: string) => voi
       <div className="scroll"><table className="an-t">
         <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Above A level, a year</th><th className="r">Per home</th><th>Pulls the grade down most</th></tr></thead>
         <tbody>{rows.map(({ t, r, worst }) => (
-          <tr key={t.id} className="an-row" tabIndex={0} onClick={() => onPick(t.id)} onKeyDown={e => e.key === 'Enter' && onPick(t.id)}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{yearGap(t) < 1e5 ? rupees(yearGap(t)) : lakh(yearGap(t))}</td><td className="r num">{rupees(yearGap(t) / t.homes)}</td><td>{IND[worst].name}</td></tr>))}
+          <tr key={t.id} className="an-row" tabIndex={0} onClick={() => onPick(t.id)} onKeyDown={e => e.key === 'Enter' && onPick(t.id)}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{money(yearGap(t))}</td><td className="r num">{rupees(yearGap(t) / t.homes)}</td><td>{IND[worst].name}</td></tr>))}
         </tbody>
       </table></div>
     </figure>
