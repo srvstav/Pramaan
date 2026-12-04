@@ -42,10 +42,10 @@ export function sentOn(ym: string) {
 export function explainGrade(r: QuarterResult) {
   const sc = Math.round(r.score.score)
   const cap = r.score.caps.find(c => c.grade === r.overall)
-  if (cap) return `The weighted score is ${sc} out of 100, which is a ${r.score.averageGrade}. The grade is held at ${r.overall}: ${cap.reason.charAt(0).toLowerCase() + cap.reason.slice(1)}`
+  if (cap) return `The township scored ${sc} out of 100, which would be a ${r.score.averageGrade}, but the grade is held at ${r.overall} because ${cap.reason}`
   const k = r.score.drags[0]
   const miss = r.readings[k].value === null
-  return `The weighted score is ${sc} out of 100, which is grade ${r.overall}. ${IND[k].name} costs the most points${miss ? ', because its document is still to be uploaded' : ''}.`
+  return `The township scored ${sc} out of 100. ${IND[k].name} ${miss ? 'has no record yet, so it' : ''} pulls the grade down the most.`.replace('  ', ' ')
 }
 
 export function monthReport(t: Township, month: string) {

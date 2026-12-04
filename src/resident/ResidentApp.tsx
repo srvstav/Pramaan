@@ -50,13 +50,16 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
   return (
     <main className="screen ra-home">
       <header className="home-top">
-        <label className="picker">
-          <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-          <span>{t.name}</span><Icon.chev />
-        </label>
+        <div className="rw">
+          <span className="rw-av" aria-hidden>{t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
+          <div><small>{t.city} · {t.homes.toLocaleString('en-IN')} homes</small>
+            <label className="picker">
+              <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+              <span>{t.name}</span><Icon.chev />
+            </label></div>
+        </div>
         <span className="tag">Sample data</span>
       </header>
-      <p className="muted small home-sub">{t.city} · {t.homes.toLocaleString('en-IN')} homes</p>
       <div className="chips ra-months" role="tablist" aria-label="Month">
         {months.slice(-6).map(v => <button key={v} role="tab" aria-selected={v === month} className={v === month ? 'on' : ''}
           ref={v === month ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined}
@@ -96,10 +99,10 @@ function About() {
     <main className="screen ra-about">
       <header className="top"><h1>How it works</h1></header>
       <ol className="ra-steps">
-        <li><b>Bills go in</b><span>Each month the facility manager uploads the water, electricity and waste bills, the sewage plant report and the solar readings.</span></li>
-        <li><b>A second record checks each one</b><span>The bank statement, the pollution board lab test or the solar meter. If the two differ by more than 8%, the worse figure counts.</span></li>
-        <li><b>Each measure gets A to E</b><span>The overall grade is a weighted score. A failed lab test holds it at D, and a missing record scores zero.</span></li>
-        <li><b>Every home gets the same report</b><span>In this app and on WhatsApp. Tap a number for its records, or tap “I doubt this” to have it rechecked.</span></li>
+        <li><b>Bills go in</b><span>Each month your facility manager uploads the township’s bills and plant reports.</span></li>
+        <li><b>Each one is checked</b><span>Against the bank statement, the lab test or the solar meter. If they disagree, the worse figure counts.</span></li>
+        <li><b>You get a grade</b><span>Each measure gets A to E, and together they make the overall grade.</span></li>
+        <li><b>Everyone sees the same report</b><span>Here and on WhatsApp. If a number looks wrong, tap “I doubt this”.</span></li>
       </ol>
       <Link className="btn btn-line btn-block" to="/app">Committee login</Link>
     </main>
@@ -111,7 +114,7 @@ function Learn() {
   return (
     <main className="screen lm">
       <header className="top"><h1>Learn more</h1></header>
-      <p className="muted small">Every source, rate and rule behind your report. The townships in this app are sample data.</p>
+      <p className="muted small">Everything behind your report: where each number comes from, the rates we use and how the grade is worked out. The townships here are samples.</p>
 
       <h2 className="sec">Where each number comes from</h2>
       <ul className="lm-list">

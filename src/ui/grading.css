@@ -52,13 +52,17 @@
 .stk-card { grid-area: 1 / 1; transform-origin: 50% 100%; border-radius: 26px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 20, 16, .04); will-change: transform; cursor: default; }
 .stk-card.top { cursor: grab; box-shadow: 0 22px 44px -28px rgba(18, 20, 16, .38), 0 1px 2px rgba(18, 20, 16, .05); }
 .stk-card.top:active { cursor: grabbing; }
-.stk-tabs { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 4px; padding: 4px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
-.stk-tabs button { position: relative; display: grid; justify-items: center; gap: 0; padding: 7px 2px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; color: var(--ink-2); transition: color 200ms var(--ease), transform 160ms var(--ease); }
+.stk-tabs { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 4px; padding: 14px 8px 10px; border-radius: 24px; background: #fff; border: 1px solid var(--line); }
+.stk-tabs button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; color: var(--ink-2); transition: color 200ms var(--ease), transform 160ms var(--ease); }
 .stk-tabs button:active { transform: scale(0.97); }
 .stk-tabs button > * { position: relative; z-index: 1; }
 .stk-tabs button.on { color: var(--ink); font-weight: 600; }
 .stk-tabs small { font-size: 15px; font-weight: 600; }
-.stk-ul { position: absolute; inset: 0; z-index: 0 !important; border-radius: 999px; background: var(--lime); }
+.stk-ul { position: absolute !important; left: 50%; top: -4px; width: 56px; height: 56px; margin-left: -28px; z-index: 0 !important; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+.tb-ic { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--mint); transition: background-color 200ms var(--ease); }
+.stk-tabs button.on .tb-ic { background: var(--lime); }
+.tb-ic small { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--lime); font-size: 11.5px !important; font-weight: 700; box-shadow: 0 0 0 2px #fff; }
+.tb-ic small.tg-D, .tb-ic small.tg-E { background: var(--red); color: #fff; }
 .tg-D, .tg-E { color: #b03a2c; }
 
 /* Measure card */
@@ -86,3 +90,12 @@
 .mc-ev { justify-self: start; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform 160ms var(--ease), border-color 200ms var(--ease); }
 .mc-ev:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .mc-ev:hover { border-color: var(--ink); } }
+
+/* glossy 3D orbs */
+.orb { position: absolute; display: grid; place-items: center; border-radius: 50%; color: var(--ink); animation: orb-bob 5s ease-in-out infinite; }
+.orb svg { width: 42%; height: 42%; stroke-width: 2; }
+.orb-lime { background: radial-gradient(circle at 34% 28%, #fbffe8 0%, #dcf58f 22%, var(--lime) 48%, #93bf2c 100%); box-shadow: inset -10px -14px 24px rgba(60, 85, 5, .32), inset 8px 10px 18px rgba(255,255,255,.6), 0 26px 40px -18px rgba(80, 110, 10, .55); }
+.orb-white { background: radial-gradient(circle at 34% 28%, #fff 0%, #f6f8ef 40%, #d6dcc6 100%); box-shadow: inset -10px -14px 24px rgba(40, 50, 20, .16), inset 8px 10px 18px #fff, 0 26px 40px -18px rgba(18, 20, 16, .4); }
+.orb-ink { color: var(--lime); background: radial-gradient(circle at 34% 28%, #5b6150 0%, #23261d 40%, #0b0c08 100%); box-shadow: inset -8px -12px 22px rgba(0,0,0,.5), inset 6px 8px 14px rgba(255,255,255,.18), 0 26px 40px -18px rgba(18, 20, 16, .6); }
+@keyframes orb-bob { 50% { transform: translateY(-14px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }

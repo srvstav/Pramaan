@@ -32,7 +32,7 @@ export interface IndicatorDef {
 
 export const IND: Record<Key, IndicatorDef> = {
   water: {
-    key: 'water', name: 'Water drawn', short: 'Water', unit: 'L per resident per day', lowerIsBetter: true,
+    key: 'water', name: 'Water drawn', short: 'Water', unit: 'litres per person a day', lowerIsBetter: true,
     limits: [110, 125, 135, 150],
     primary: 'Municipal water bill and tanker invoices',
     check: 'Payments for the same bills in the society bank statement',

@@ -5,7 +5,7 @@
 // The deck's motion is adapted from the Stack component of React Bits (reactbits.dev, "deck" layout and
 // its spring values), rebuilt on the same Motion library so the deck can be driven from the tabs below it.
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { Grade, Key, QuarterResult } from '../lib/model'
 import { GRADES, IND, TOLERANCE, fmt, rupees } from '../lib/model'
@@ -85,6 +85,11 @@ export function GradeHero({ grade, score, why, caption, promised, money, action 
       <p className="gh-why">{why}</p>
     </section>
   )
+}
+
+/** A glossy 3D ball carrying a measure's icon, used as illustration on the website hero. */
+export function Orb({ k, tone = 'lime', size = 88, style }: { k: Key; tone?: 'lime' | 'white' | 'ink'; size?: number; style?: CSSProperties }) {
+  return <span className={`orb orb-${tone}`} style={{ width: size, height: size, ...style }} aria-hidden><IndIcon k={k} /></span>
 }
 
 /** A four-point star in the accent colour, turning slowly. */
@@ -186,16 +191,16 @@ function gradeOf(k: Key, v: number): Grade {
 }
 
 /** The tab label under the deck: short name and grade letter. */
-export const MeasureTab = ({ k, g }: { k: Key; g: Grade }) => <><span>{IND[k].short}</span><small className={`tg-${g}`}>{g}</small></>
+export const MeasureTab = ({ k, g }: { k: Key; g: Grade }) => <><span className="tb-ic"><IndIcon k={k} /><small className={`tg-${g}`}>{g}</small></span><span>{IND[k].short}</span></>
 
 /** The period's money, short, for the grade card. */
 export function MoneyLine({ lost, homes, uncounted, periodWord }: { lost: number; homes: number; uncounted: Key[]; periodWord: string }) {
   return (
     <>
       {lost < 500
-        ? <p><b>₹0</b> spent above the A-grade level this {periodWord}</p>
-        : <p><b className="mono">{roundRs(lost)}</b> spent above the A-grade level this {periodWord} · <b className="mono">{rupees(lost / homes)}</b> per home</p>}
-      {uncounted.length > 0 && <small>Not yet counted: {uncounted.map(k => IND[k].short.toLowerCase()).join(', ')}</small>}
+        ? <p>No money wasted this {periodWord}. The township spent what an A-grade township would.</p>
+        : <p><b className="mono">{roundRs(lost)}</b> more than an A-grade township would spend this {periodWord}. That is <b className="mono">{rupees(lost / homes)}</b> for each home.</p>}
+      {uncounted.length > 0 && <small>{uncounted.map(k => IND[k].short).join(' and ')} will be added once {uncounted.length === 1 ? 'its bill comes' : 'their bills come'} in.</small>}
     </>
   )
 }

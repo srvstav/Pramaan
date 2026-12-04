@@ -38,7 +38,13 @@
 
 /* hero */
 .hero { position: relative; padding: 150px 0 40px; text-align: center; }
-.hero-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-bg { position: absolute; inset: 0 0 auto; height: 1040px; overflow: hidden; pointer-events: none; background: radial-gradient(90% 70% at 50% 0%, #e4f7a4 0%, var(--lime) 55%, #bfe35a 100%); border-radius: 0 0 48px 48px; }
+.hero-s2 { position: absolute; left: 24%; top: 140px; color: var(--ink); animation: gc-spin 10s linear infinite; }
+.hero .lead { color: #2f3327; }
+.hero .ink-grad { background: var(--ink); color: var(--lime); }
+.hero-pill { background: rgba(255,255,255,.55) !important; }
+.hero .btn-glass { background: #fff; }
+@media (max-width: 860px) { .hero-bg .orb { display: none; } .hero-bg { height: 640px; } }
 .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .9; }
 .b1 { width: 620px; height: 620px; left: -160px; top: -120px; background: radial-gradient(circle, var(--pista-2), transparent 70%); }
 .b2 { width: 720px; height: 720px; right: -220px; top: 120px; background: radial-gradient(circle, var(--mint), transparent 70%); }

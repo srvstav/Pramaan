@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
-import { FEE_PER_HOME, GRADES, IND, KEYS, LOSS_BASIS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, TOLERANCE, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
+import { FEE_PER_HOME, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, monthReport, roundRs, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon, Logo } from '../ui/bits'
-import { MiniScale, Sparkle } from '../ui/grading'
+import { MiniScale, Orb, Sparkle } from '../ui/grading'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
 import { findAnomalies, topByMeasure } from '../lib/anomaly'
@@ -100,11 +100,17 @@ function Hero() {
   }, [])
   return (
     <section className="hero">
-      <div className="hero-bg" aria-hidden><span className="blob b1" /><span className="blob b2" /><span className="blob b3" /><span className="grid" /></div>
+      <div className="hero-bg" aria-hidden>
+        <Orb k="water" tone="white" size={104} style={{ left: '7%', top: 210 }} />
+        <Orb k="solar" tone="lime" size={78} style={{ right: '9%', top: 180, animationDelay: '-1.5s' }} />
+        <Orb k="waste" tone="ink" size={64} style={{ left: '14%', top: 470, animationDelay: '-3s' }} />
+        <Orb k="energy" tone="white" size={70} style={{ right: '14%', top: 450, animationDelay: '-2.2s' }} />
+        <Sparkle className="hero-s2" size={28} />
+      </div>
       <div className="wrap hero-copy">
-        <span className="hero-pill" data-r><span className="live-dot" />Built for housing townships in Indore</span>
+        <span className="hero-pill" data-r><span className="live-dot" />For housing townships in Indore</span>
         <h1 className="display" data-r>Every home sees where the maintenance <span className="ink-grad">money</span> goes.</h1>
-        <p className="lead" data-r>Pramaan reads the bills a township already pays, checks each figure against a second record, and sends every family the same monthly report on water, electricity, solar and waste, in the app and on WhatsApp.</p>
+        <p className="lead" data-r>Pramaan reads the bills your township already pays, checks each one against a second record, and sends every family the same short report each month.</p>
         <div className="cta" data-r>
           <Link to="/home" className="btn btn-ink btn-lg">Open the resident app<Icon.chev /></Link>
           <a href="#measures" className="btn btn-glass btn-lg">See what we check</a>
@@ -158,7 +164,7 @@ function Marquee() {
   const row = [...SOURCES, ...SOURCES]
   return (
     <section className="marq" aria-label="Records Pramaan reads">
-      <p className="marq-h">Built on the records a township already keeps</p>
+      <p className="marq-h">It works from records your township already keeps</p>
       <div className="marq-track"><div className="marq-row">{row.map((s, i) => <span key={i} aria-hidden={i >= SOURCES.length}><Icon.bills />{s}</span>)}</div></div>
     </section>
   )
@@ -169,11 +175,11 @@ function Marquee() {
 function Stakes() {
   return (
     <section className="stakes wrap">
-      <h2 className="h2 statement" data-r>Each family pays for the township’s water, power and upkeep through maintenance. <span>Pramaan shows them, every month, how much of that money is lost and to what.</span></h2>
+      <h2 className="h2 statement" data-r>You pay for your township’s water and power through maintenance. <span>Most families never see where that money goes.</span></h2>
       <div className="stats">
-        <div className="stat" data-r><b><Count to={11.5} format={n => '₹' + n.toFixed(1)} /><small>lakh</small></b><span>lost a year in a 1,000-home township, which fixing can recover. This is our estimate from Indore tariffs.</span></div>
-        <div className="stat" data-r><b><Count to={29600} /><small>kL</small></b><span>of water a year saved by flat-wise meters and tank repairs, about 15% of what such a township draws.</span></div>
-        <div className="stat" data-r><b><Count to={42} /><small>t CO₂</small></b><span>a year avoided, using the Central Electricity Authority’s grid factor of 0.727 kg per unit.</span></div>
+        <div className="stat" data-r><b><Count to={11.5} format={n => '₹' + n.toFixed(1)} /><small>lakh</small></b><span>a year that a 1,000-home township can save by fixing leaks and faults.</span></div>
+        <div className="stat" data-r><b><Count to={29600} /><small>kL</small></b><span>of water saved a year, about 15% of what such a township draws.</span></div>
+        <div className="stat" data-r><b><Count to={42} /><small>t CO₂</small></b><span>a year avoided, from electricity that is no longer wasted.</span></div>
       </div>
     </section>
   )
@@ -230,13 +236,6 @@ function MiniWaste({ t, m }: Mini) {
   )
 }
 const MINI: Record<Key, (p: Mini) => JSX.Element> = { water: MiniWater, reuse: MiniReuse, energy: MiniPower, solar: MiniSolar, waste: MiniWaste }
-const CHECKS: Record<Key, string[]> = {
-  water: ['Municipal bill against the bank payment', 'Tanker invoices and gate log', 'Litres per person against the 135 L norm', 'Night flow that points to overflowing tanks'],
-  reuse: ['Operator report against the lab test', 'Treated water against fresh water saved', 'Plant power use against volume treated', 'Discharge limits of CPCB 2017 and NGT 2019'],
-  energy: ['Bill against the bank payment', 'Units per home against similar townships', 'Night use from pumps and corridor lights', 'Sewage plant on its own sub-meter'],
-  solar: ['Inverter against the generation meter', 'Days at zero output and inverter trips', 'One string producing less than the others', 'Yearly ageing of about 0.5%'],
-  waste: ['Weigh log against the collector invoice', 'Segregation spot check of 20 bins', 'Composter load against its rated capacity', 'Compost quality under the Fertiliser Control Order'],
-}
 
 function Measures() {
   const t = useTownships()[0]
@@ -246,8 +245,8 @@ function Measures() {
   const n = KEYS.length + 1
   return (
     <section className="measures wrap" id="measures">
-      <h2 className="h2" data-r>Five numbers, each checked against a second record.</h2>
-      <p className="lead" data-r>Each measure is read from a bill or log and confirmed by a record kept by another party. When the two differ by more than {TOLERANCE * 100}%, the worse figure counts and an inspector visits. The figures on these cards are {t.name}’s, a sample township, for {monthLabel(m)}.</p>
+      <h2 className="h2" data-r>Five numbers, each one checked twice.</h2>
+      <p className="lead" data-r>Every number comes from a bill or log, and a record kept by someone else confirms it. These cards show {t.name}, a sample township, in {monthLabel(m)}.</p>
       <div className="sstack" ref={ref}>
         {KEYS.map((k, i) => {
           const d = IND[k], Mini = MINI[k]
@@ -260,16 +259,14 @@ function Measures() {
               </div>
               <div className="sc-r">
                 <div className="tile-src"><div><small>Read from</small><span>{d.primary}</span></div><div><small>Checked against</small><span>{d.check}</span></div></div>
-                <ul className="tile-checks">{CHECKS[k].map(c => <li key={c}><Icon.check />{c}</li>)}</ul>
-                <p className="sc-why">{LOSS_BASIS[k]}</p>
               </div>
             </SCard>
           )
         })}
         <SCard i={KEYS.length} n={n} p={scrollYProgress} dark>
           <div className="sc-l">
-            <h3 className="sc-big">One grade, weighted by what matters most to families.</h3>
-            <p className="sc-p">Weight = 0.4 × money at stake + 0.3 × health risk + 0.3 × harm to the environment. Serious failures set a ceiling: treated water that fails the lab test holds a township at D, and an A needs every measure at C or better.</p>
+            <h3 className="sc-big">The five don’t count equally.</h3>
+            <p className="sc-p">A measure counts more when it costs families more money, puts their health at risk or harms the environment. If treated water fails its lab test, the grade stays at D however well the rest is going.</p>
           </div>
           <ul className="weights" aria-label="Weight of each measure">
             {KEYS.map(k => <li key={k}><span>{IND[k].name}</span><i style={{ width: `${W[k] * 100 / 0.33}%` }} /><b className="num">{Math.round(W[k] * 100)}%</b></li>)}
@@ -294,15 +291,15 @@ function SCard({ i, n, p, dark, children }: { i: number; n: number; p: MotionVal
 
 function Flow() {
   const steps = [
-    { n: '01', h: 'Bills are uploaded', p: 'The facility manager uploads the month’s bills, reports and the bank statement. The app reads each figure from the file.' },
-    { n: '02', h: 'Each figure is matched', p: 'Every bill is matched with its bank payment, the sewage plant report with the lab test, and the inverter with the generation meter.' },
-    { n: '03', h: 'Patterns are checked', p: 'The fault finder compares this month with the township’s own history and with linked measures, such as water drawn against sewage inflow.' },
-    { n: '04', h: 'Every home gets the report', p: 'Every family receives the same report at the same moment. Any resident can open the evidence behind a number or question it.' },
+    { n: '01', h: 'Bills go in', p: 'Your facility manager uploads the month’s bills and the bank statement.' },
+    { n: '02', h: 'Each one is checked', p: 'Every bill is matched with its payment, and the sewage plant report with its lab test.' },
+    { n: '03', h: 'Anything odd is flagged', p: 'Pramaan compares the month with your township’s own past and flags what looks wrong.' },
+    { n: '04', h: 'Every home hears', p: 'Every family gets the same report on the same day, in the app and on WhatsApp.' },
   ]
   return (
     <section className="flow" id="how">
       <div className="wrap">
-        <h2 className="h2" data-r>From a paper bill to a grade every family can read.</h2>
+        <h2 className="h2" data-r>How a bill becomes a grade.</h2>
         <ol className="flow-steps">
           {steps.map((s, i) => <li key={s.n} data-r style={{ transitionDelay: `${i * 90}ms` }}><span className="flow-n">{s.n}</span><h3>{s.h}</h3><p>{s.p}</p></li>)}
         </ol>
@@ -320,9 +317,9 @@ function Faults() {
   return (
     <section className="faults-s wrap" id="faults">
       <div className="fs-l">
-        <h2 className="h2" data-r>It points the inspector to the right tank, pump or inverter.</h2>
-        <p className="lead" data-r>The fault finder learns what a normal month looks like from each township’s own history, adjusted for the season. It flags a sudden jump, a slow slide over months, or two records that disagree, and names the likely cause, so an inspection starts in the right place.</p>
-        <div className="fs-total" data-r><span>Open faults at {t.name}</span><b className="num">{lakh(total)}</b><span>a year saved by fixing them, about {rupees(total / t.homes)} for each home</span></div>
+        <h2 className="h2" data-r>It tells the inspector where to look.</h2>
+        <p className="lead" data-r>When a month looks wrong, Pramaan names the likely cause, such as an overflowing tank or a tripping inverter, so the repair starts in the right place.</p>
+        <div className="fs-total" data-r><span>Fixing the open faults at {t.name} saves</span><b className="num">{lakh(total)}</b><span>a year, about {rupees(total / t.homes)} for each home</span></div>
       </div>
       <ul className="fs-list">
         {found.slice(0, 4).map((a, i) => (
@@ -351,12 +348,11 @@ function Report() {
     <section className="wa-s">
       <div className="wrap wa-in">
         <div className="wa-copy">
-          <h2 className="h2" data-r>The same report reaches every home at the same moment.</h2>
+          <h2 className="h2" data-r>Every home gets the same report.</h2>
           <ul className="wa-points">
-            <li data-r><b>Directly to families.</b> Pramaan sends the report itself, in the app and on WhatsApp, so every home reads the same figures.</li>
-            <li data-r><b>Evidence behind every number.</b> Tap a measure to see the bill it came from and the second record that confirms it.</li>
-            <li data-r><b>“I doubt this.”</b> Pramaan rechecks a questioned number against its original bill, and an inspector visits if the question stays open.</li>
-            <li data-r><b>Every change is logged.</b> A corrected figure is sent again to every home with the reason.</li>
+            <li data-r><b>Sent to everyone at once.</b> The report goes straight to each family, so nobody can change the numbers along the way.</li>
+            <li data-r><b>Every number has its proof.</b> Tap a number to see the bill behind it.</li>
+            <li data-r><b>Anyone can ask.</b> Tap “I doubt this” and the bill is checked again. If the doubt stays, an inspector visits.</li>
           </ul>
           <Link to={`/r/${t.id}`} className="btn btn-ink btn-lg">Open the sample report<Icon.chev /></Link>
         </div>
@@ -386,16 +382,16 @@ function Calculator() {
     <section className="calc wrap" id="money">
       <div className="calc-card" data-r>
         <div className="calc-l">
-          <h2 className="h2">Savings stay with the families who pay.</h2>
+          <h2 className="h2">The savings stay with families.</h2>
           <label className="calc-in">
             <span>Homes in the township <b className="num">{homes.toLocaleString('en-IN')}</b></span>
             <input type="range" min={200} max={3000} step={50} value={homes} onChange={e => setHomes(+e.target.value)} style={{ ['--p' as string]: `${pct}%` }} />
           </label>
-          <p className="note">This is an estimate for a township on Indore municipal water: 15% less water with flat-wise meters at ₹24.70 per kL, 10% less common-area electricity at ₹7.24 per unit, and 10% more solar output from cleaning and repairs. A township’s real figure comes from its own bills.</p>
+          <p className="note">This assumes Indore municipal water at ₹24.70 per kL and electricity at ₹7.24 per unit, with 15% less water, 10% less electricity and 10% more solar output. Your township’s real figure comes from its own bills.</p>
         </div>
         <div className="calc-r">
           <div className="big num">{lakh(net).replace(' lakh', '')}<small>lakh a year</small></div>
-          <p className="big-sub">stays with the residents after Pramaan’s fee, which is {rupees(net / homes)} for each home.</p>
+          <p className="big-sub">a year stays with residents after Pramaan’s fee, about {rupees(net / homes)} for each home.</p>
           <dl className="ledger">
             <div><dt>Water, electricity and solar saved</dt><dd className="num">{lakh(save)}</dd></div>
             <div><dt>Pramaan fee at {rupees(FEE_PER_HOME)} a home</dt><dd className="num">−{lakh(fee)}</dd></div>
@@ -408,14 +404,14 @@ function Calculator() {
 
 function Who() {
   const items = [
-    { tag: 'Residents', h: `${rupees(SAVINGS_PER_HOME - FEE_PER_HOME)} a year for each home`, p: 'Families keep the money that leaks and faults were costing them, and see each month where their maintenance goes.' },
-    { tag: 'Committees', h: 'A list of what to fix first', p: 'Each fault comes with its cost in rupees a year and a vendor quote, so the committee spends where it saves the most.' },
-    { tag: 'Home buyers', h: 'A measured grade before they pay', p: 'Buyers see a township’s grade and its history next to the grade the builder promised.' },
-    { tag: 'Banks', h: 'Verified use of green loans', p: `RBI’s 2023 green deposit framework asks for third-party checks on green funds. Pramaan proposes to provide them for ${rupees(1200)} per green home loan a year.` },
+    { tag: 'Residents', h: `${rupees(SAVINGS_PER_HOME - FEE_PER_HOME)} a year back for each home`, p: 'And a clear view, every month, of where their maintenance goes.' },
+    { tag: 'Committees', h: 'A list of what to fix first', p: 'Each fault shows what it costs a year, so the money goes where it saves most.' },
+    { tag: 'Home buyers', h: 'A measured grade before buying', p: 'Shown next to the grade the builder promised.' },
+    { tag: 'Banks', h: 'Proof that green loans are used well', p: `RBI’s 2023 green deposit rules ask for independent checks. We propose to do them for ${rupees(1200)} per loan a year.` },
   ]
   return (
     <section className="who wrap" id="who">
-      <h2 className="h2" data-r>Who pays, and what each gets.</h2>
+      <h2 className="h2" data-r>Who pays, and what they get.</h2>
       <div className="who-grid">{items.map((x, i) => <article key={x.tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><span className="tag">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></article>)}</div>
     </section>
   )
@@ -443,7 +439,7 @@ function Lookup() {
           </Link></li>) })}
         {!found.length && <li className="empty">Try a city or a RERA number. “{q}” matches none of the sample townships.</li>}
       </ul>
-      <p className="note">These three townships are sample data made for this demonstration.</p>
+      <p className="note">These three townships are samples made for this demo.</p>
     </section>
   )
 }
@@ -477,8 +473,8 @@ export default function Site() {
       <Lookup />
       <section className="end">
         <div className="wrap end-in">
-          <h2 className="display end-h" data-r>Start with one quarter of bills.</h2>
-          <p className="lead" data-r>A housing society can upload last quarter’s bills today and see its first provisional grade, the faults behind it and what each fault costs in rupees.</p>
+          <h2 className="display end-h" data-r>Start with last quarter’s bills.</h2>
+          <p className="lead" data-r>Upload them today and see your township’s first grade, the faults behind it and what each one costs.</p>
           <div className="cta" data-r><Link to="/app" className="btn btn-pista btn-lg">Open the committee app<Icon.chev /></Link><Link to="/home" className="btn btn-ghost-l btn-lg">Resident app</Link></div>
           <footer className="foot"><Logo light /><span>Made by Team Pramaan, Manipal University Jaipur, for MFSS SUSTAIN-AI 2026 at IIT Indore. Townships shown are sample data.</span></footer>
         </div>
