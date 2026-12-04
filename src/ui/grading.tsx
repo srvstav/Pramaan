@@ -131,9 +131,9 @@ function StackCard({ pos, reduce, onSwipe, children }: { pos: number; reduce: bo
   const top = pos === 0
   const ref = useRef<HTMLDivElement>(null)
   // Cards behind the top one peek out below it, smaller and slightly lower, and only three show.
-  const target = { y: pos * 14, scale: 1 - pos * 0.05, opacity: pos < 3 ? 1 : 0 }
+  const target = { y: pos * 12, scale: 1 - pos * 0.045, opacity: pos < 3 ? 1 : 0 }
   return (
-    <motion.div ref={ref} className={`stk-card ${top ? 'top' : ''}`} style={{ x, rotate, zIndex: 10 - pos }}
+    <motion.div ref={ref} data-pos={Math.min(pos, 3)} className={`stk-card ${top ? 'is-top' : ''}`} style={{ x, rotate, zIndex: 10 - pos }}
       aria-hidden={!top} {...(top ? {} : { inert: '' } as Record<string, string>)}
       initial={false} animate={target}
       transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24 }}

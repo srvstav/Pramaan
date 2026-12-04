@@ -52,9 +52,9 @@ export default function CommitteeApp() {
   )
 }
 
-function Top({ title, back }: { title: string; back?: boolean }) {
+function Top({ title, back }: { title: string; back?: boolean | string }) {
   const nav = useNavigate()
-  return <header className="top">{back && <button className="icon-btn" onClick={() => nav(-1)} aria-label="Back"><Icon.back /></button>}<h1>{title}</h1><span className="tag">Sample data</span></header>
+  return <header className="top">{back && <button className="icon-btn" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label="Back"><Icon.back /></button>}<h1>{title}</h1><span className="tag">Sample data</span></header>
 }
 
 function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
@@ -78,6 +78,7 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
   return (
     <main className="screen">
       <header className="home-top">
+        <Link to="/" className="icon-btn" aria-label="Back to the Pramaan website"><Icon.back /></Link>
         <label className="picker">
           <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Township">{all.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <span>{t.name}</span><Icon.chev />
@@ -98,9 +99,9 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
         caption={<>Published grade · {quarterLabel(pq)}</>}
         money={<MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />}
         why={explainGrade(pr) + (after !== null && fixGain > 0 ? ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.` : '')} />
-      <div className="hc-now cm-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
+      <Link to="/app/bills" className="hc-now cm-now"><span><b>{quarterLabel(open.quarter)} so far</b><small>{cur.monthsIn} of 3 months in, score {Math.round(cur.score.score)}. Provisional until every record is uploaded.</small></span><G g={cur.overall} /></Link>
 
-      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span /></div>
+      <div className="sec-row"><h2 className="sec">{quarterLabel(pq)}, measure by measure</h2><span className="small muted">Published</span></div>
       <CardStack label="Measures" active={i} onActive={setI}
         items={keys.map(k => ({ id: k, tab: <MeasureTab k={k} g={pr.readings[k].grade} />,
           node: <MeasureCard r={pr} k={k} prev={prevQ ? prevQ.readings[k].value : null} periodWord="quarter" onEvidence={() => nav(`/app/i/${k}`)} /> }))} />
@@ -127,7 +128,7 @@ function Bills({ t }: { t: Township }) {
   const done = list.filter(d => docDone(rec, d.key)).length
   return (
     <main className="screen">
-      <Top title="Bills" />
+      <Top title="Bills" back="/app" />
       <div className="chips" role="tablist">
         {months.map(x => { const r = t.months.find(y => y.month === x); const n = list.filter(d => docDone(r, d.key)).length; return (
           <button key={x} role="tab" aria-selected={x === m} className={x === m ? 'on' : ''} ref={x === m ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined} onClick={() => setM(x)}>{monthLabel(x)}<span className={`dot ${n === list.length ? 'ok' : ''}`} /></button>) })}
@@ -155,7 +156,7 @@ function Faults({ t }: { t: Township }) {
   const total = open.reduce((s, f) => s + f.rupeesPerYear, 0)
   return (
     <main className="screen">
-      <Top title="Faults" />
+      <Top title="Faults" back="/app" />
       {t.faults.length === 0 ? <p className="empty-s">No faults have been found yet. Faults appear here after the first inspection of {t.name}.</p> : <>
         <div className="fault-sum"><span className="mono money-n">{lakh(total)}</span><span className="muted">a year is saved by fixing the {open.length} open {open.length === 1 ? 'fault' : 'faults'}. Each was found from the bills and confirmed by an inspection. The wet waste fault saves no money because Indore’s waste fee is flat.</span></div>
         <ul className="faults">
@@ -190,7 +191,7 @@ function Share({ t }: { t: Township }) {
   }
   return (
     <main className="screen">
-      <Top title="Resident report" />
+      <Top title="Resident report" back="/app" />
       <p className="muted">Pramaan sends this report to every home on the 5th of each month. Share it in the society WhatsApp group as well.</p>
       <div className="rp-preview">
         <div className="wa-bubble">{whatsappText(t, latestMonth(t)!)}</div>
