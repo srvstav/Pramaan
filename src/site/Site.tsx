@@ -9,13 +9,13 @@ import { G, Icon, IndIcon, Logo } from '../ui/bits'
 import { MiniScale, Orb, Sparkle } from '../ui/grading'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { findAnomalies, topByMeasure } from '../lib/anomaly'
 import { weightsFor } from '../lib/score'
 
 const W = weightsFor(KEYS)
 const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 import '../resident/resident.css'
 import './site.css'
+import Analytics from './Analytics'
 
 /* ---------- small motion helpers ---------- */
 
@@ -308,35 +308,6 @@ function Flow() {
   )
 }
 
-/* ---------- fault finder ---------- */
-
-function Faults() {
-  const t = useTownships()[0]
-  const found = useMemo(() => topByMeasure(findAnomalies(t)), [t])
-  const total = t.faults.filter(f => !f.fixed).reduce((s, f) => s + f.rupeesPerYear, 0)
-  return (
-    <section className="faults-s wrap" id="faults">
-      <div className="fs-l">
-        <h2 className="h2" data-r>It tells the inspector where to look.</h2>
-        <p className="lead" data-r>When a month looks wrong, Pramaan names the likely cause, such as an overflowing tank or a tripping inverter, so the repair starts in the right place.</p>
-        <div className="fs-total" data-r><span>Fixing the open faults at {t.name} saves</span><b className="num">{lakh(total)}</b><span>a year, about {rupees(total / t.homes)} for each home</span></div>
-      </div>
-      <ul className="fs-list">
-        {found.slice(0, 4).map((a, i) => (
-          <li key={a.id} data-r style={{ transitionDelay: `${i * 80}ms` }}>
-            <span className="fs-i"><IndIcon k={a.key} /></span>
-            <div>
-              <div className="fs-top"><b>{a.title}</b><span className={`fs-score s-${a.level}`}>{a.level === 'high' ? 'Strong signal' : 'Worth a look'}</span></div>
-              <p>{a.detail}</p>
-              <span className="fs-m">{monthLabel(a.month)} · {a.cause}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 /* ---------- WhatsApp report ---------- */
 
 function Report() {
@@ -446,17 +417,26 @@ function Lookup() {
 
 /* ---------- page ---------- */
 
+/** The router owns the URL hash, so in-page links scroll by script instead. */
+function jump(e: React.MouseEvent) {
+  const a = (e.target as HTMLElement).closest('a')
+  const h = a?.getAttribute('href')
+  if (!h || !h.startsWith('#') || h.startsWith('#/')) return
+  e.preventDefault()
+  document.getElementById(h.slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
 export default function Site() {
   useReveal()
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => { const f = () => setScrolled(window.scrollY > 12); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f) }, [])
   return (
-    <div className="site">
+    <div className="site" onClick={jump}>
       <header className={`nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-in">
           <Link to="/" aria-label="Pramaan home"><Logo /></Link>
           <nav className="nav-links">
-            <a href="#measures">What we grade</a><a href="#how">How it works</a><a href="#faults">Fault finder</a><a href="#money">Savings</a><a href="#lookup">Townships</a>
+            <a href="#measures">What we grade</a><a href="#analytics">Analytics</a><a href="#how">How it works</a><a href="#money">Savings</a><a href="#sources">Sources</a>
           </nav>
           <Link to="/app" className="btn btn-ink btn-sm">Committee login</Link>
         </div>
@@ -465,8 +445,8 @@ export default function Site() {
       <Marquee />
       <Stakes />
       <Measures />
+      <Analytics />
       <Flow />
-      <Faults />
       <Report />
       <Calculator />
       <Who />
