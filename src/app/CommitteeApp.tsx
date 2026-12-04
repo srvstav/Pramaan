@@ -12,6 +12,7 @@ import { explainGrade, latestMonth, reportUrl, whatsappLink, whatsappText } from
 import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
 import './app.css'
 import { Ind3D } from '../ui/three'
+import { Back } from '../ui/back'
 
 const CUR = 'pramaan.current'
 function useCurrent() {
@@ -53,8 +54,7 @@ export default function CommitteeApp() {
 }
 
 function Top({ title, back }: { title: string; back?: boolean | string }) {
-  const nav = useNavigate()
-  return <header className="top">{back && <button className="icon-btn" onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} aria-label="Back"><Icon.back /></button>}<h1>{title}</h1><span className="tag">Sample data</span></header>
+  return <header className="top">{back && <Back to={typeof back === 'string' ? back : '/app'} />}<h1>{title}</h1><span className="tag">Sample data</span></header>
 }
 
 function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
@@ -78,14 +78,13 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
   return (
     <main className="screen">
       <header className="home-top">
-        <Link to="/" className="icon-btn" aria-label="Back to the Pramaan website"><Icon.back /></Link>
+        <Back to="/" label="Back to the Pramaan website" />
         <label className="picker">
           <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Township">{all.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <span>{t.name}</span><Icon.chev />
         </label>
-        <span className="tag">Sample data</span>
       </header>
-      <p className="muted small home-sub">{t.city} · {t.homes.toLocaleString('en-IN')} homes · {t.residents.toLocaleString('en-IN')} residents</p>
+      <p className="muted small home-sub">{t.city} · {t.homes.toLocaleString('en-IN')} homes · {t.residents.toLocaleString('en-IN')} residents · sample data</p>
 
       {todo.length > 0 ? (
         <Link to="/app/bills" className="task">

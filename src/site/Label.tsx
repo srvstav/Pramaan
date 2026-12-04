@@ -8,6 +8,7 @@ import { G, Icon, Logo, Scale } from '../ui/bits'
 import { GradeHero } from '../ui/grading'
 import './label.css'
 import { Ind3D } from '../ui/three'
+import { Back } from '../ui/back'
 
 export function publicUrl(id: string) {
   return `${location.origin}${location.pathname}#/t/${id}`
@@ -27,7 +28,7 @@ export default function Label() {
   const flagged = shown.filter(k => r.readings[k].flagged || r.readings[k].missing.length || r.readings[k].value === null)
   return (
     <div className="lbl-wrap">
-      <header className="lbl-nav"><Link to="/" aria-label="Pramaan home"><Logo /></Link><span className="tag">Sample data</span></header>
+      <header className="lbl-nav"><Back to="/" /><Link to="/" aria-label="Pramaan home" className="rp-logo"><Logo /></Link><span className="tag">Sample data</span></header>
       <main className="lbl">
         <div className="lbl-head">
           <div>
