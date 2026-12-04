@@ -14,6 +14,7 @@ import './report.css'
 import './resident.css'
 import { Ind3D, Pic } from '../ui/three'
 import type { PicName } from '../ui/three'
+import { Back } from '../ui/back'
 
 const HOME = 'pramaan.home'
 function useHome() {
@@ -53,15 +54,15 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
   return (
     <main className="screen ra-home">
       <header className="home-top">
+        <Back to="/" label="Back to the Pramaan website" />
         <div className="rw">
           <span className="rw-av" aria-hidden><Pic n="r-tower" /></span>
-          <div><small>{t.city} · {t.homes.toLocaleString('en-IN')} homes</small>
+          <div><small>{t.city} · {t.homes.toLocaleString("en-IN")} homes · sample data</small>
             <label className="picker">
               <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
               <span>{t.name}</span><Icon.chev />
             </label></div>
         </div>
-        <span className="tag">Sample data</span>
       </header>
       <div className="chips ra-months" role="tablist" aria-label="Month">
         {months.slice(-6).map(v => <button key={v} role="tab" aria-selected={v === month} className={v === month ? 'on' : ''}
@@ -81,7 +82,7 @@ function Fixes({ t }: { t: Township }) {
   const list = [...t.faults].sort((a, b) => Number(a.fixed) - Number(b.fixed) || b.rupeesPerYear - a.rupeesPerYear)
   return (
     <main className="screen">
-      <header className="top"><h1>Fixes</h1><span className="tag">Sample data</span></header>
+      <header className="top"><Back to="/home" /><h1>Fixes</h1><span className="tag">Sample data</span></header>
       {t.faults.length === 0 ? <section className="fx-none"><Pic n="check" size={72} /><b>No faults confirmed at {t.name} yet.</b><span>When the monthly check spots something unusual, an inspector visits. Anything they confirm appears here with what it costs your home.</span></section> : <>
         <section className="fx-sum">
           <Pic n="hammer" className="fx-pic" />
@@ -115,7 +116,7 @@ function About() {
   ]
   return (
     <main className="screen ra-about">
-      <header className="top"><h1>How it works</h1></header>
+      <header className="top"><Back to="/home" /><h1>How it works</h1></header>
       <ol className="ra-steps3">
         {steps.map(([n, h, p], i) => <li key={h}><Pic n={n} size={64} /><div><small className="mono">0{i + 1}</small><b>{h}</b><span>{p}</span></div></li>)}
       </ol>
@@ -129,7 +130,7 @@ function Learn() {
   const W = weightsFor(KEYS)
   return (
     <main className="screen lm">
-      <header className="top"><h1>Learn more</h1></header>
+      <header className="top"><Back to="/home" /><h1>Learn more</h1></header>
       <div className="lm-hero"><Pic n="books" size={64} /><span>Where each number comes from, the rates we use and how the grade is worked out.</span></div>
 
       <h2 className="sec">Where each number comes from</h2>

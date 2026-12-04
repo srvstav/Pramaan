@@ -11,6 +11,7 @@ import { Icon, Logo } from '../ui/bits'
 import { tap } from '../native'
 import '../app/app.css'
 import './report.css'
+import { Back } from '../ui/back'
 
 export default function Report() {
   const { id = '', month } = useParams()
@@ -23,7 +24,7 @@ export default function Report() {
     <div className="app">
       <div className="app-col">
         <main className="screen rp">
-          <header className="home-top"><Link to="/" aria-label="Pramaan home"><Logo /></Link><span className="tag">Sample data</span></header>
+          <header className="home-top"><Back to="/" /><Link to="/" aria-label="Pramaan home" className="rp-logo"><Logo /></Link><span className="tag">Sample data</span></header>
           <div className="chips" role="tablist" aria-label="Month">
             {months.slice(-6).map(x => <button key={x} role="tab" aria-selected={x === m} className={x === m ? 'on' : ''}
               ref={x === m ? (el => el?.scrollIntoView({ inline: 'center', block: 'nearest' })) : undefined}
