@@ -6,8 +6,8 @@ import { FEE_PER_HOME, GRADES, IND, KEYS, LOSS_BASIS, MONTH, SAVINGS_PER_HOME, S
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, monthReport, roundRs, whatsappText } from '../lib/report'
 import { G, Icon, IndIcon, Logo } from '../ui/bits'
-import { MiniScale } from '../ui/grading'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { MiniScale, Sparkle } from '../ui/grading'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
 import { findAnomalies, topByMeasure } from '../lib/anomaly'
 import { weightsFor } from '../lib/score'
@@ -86,8 +86,6 @@ function Phone({ t }: { t: Township }) {
 
 function Hero() {
   const t = useTownships()[0]
-  const m = latestCompleteMonth(t)!
-  const rec = t.months.find(v => v.month === m)!
   const stage = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = stage.current
@@ -100,13 +98,12 @@ function Hero() {
     el.addEventListener('pointermove', move)
     return () => el.removeEventListener('pointermove', move)
   }, [])
-  const solarDays = [62, 64, 61, 63, 60, 0, 0, 58, 63, 61, 64, 0, 62, 60]
   return (
     <section className="hero">
       <div className="hero-bg" aria-hidden><span className="blob b1" /><span className="blob b2" /><span className="blob b3" /><span className="grid" /></div>
       <div className="wrap hero-copy">
         <span className="hero-pill" data-r><span className="live-dot" />Built for housing townships in Indore</span>
-        <h1 className="display" data-r>Every home sees where the <span className="ink-grad">maintenance money</span> goes.</h1>
+        <h1 className="display" data-r>Every home sees where the maintenance <span className="ink-grad">money</span> goes.</h1>
         <p className="lead" data-r>Pramaan reads the bills a township already pays, checks each figure against a second record, and sends every family the same monthly report on water, electricity, solar and waste, in the app and on WhatsApp.</p>
         <div className="cta" data-r>
           <Link to="/home" className="btn btn-ink btn-lg">Open the resident app<Icon.chev /></Link>
@@ -116,27 +113,41 @@ function Hero() {
 
       <div className="stage wrap" ref={stage} data-r>
         <Phone t={t} />
-        <div className="float f1">
-          <span className="f-k">Water bill · {MONTH[+m.slice(5) - 1]}</span>
-          <b className="num">{rupees(rec.water!.municipalRs + rec.water!.tankerRs)}</b>
-          <span className="f-ok"><Icon.check />Matches the bank statement</span>
-        </div>
-        <div className="float f2">
-          <span className="f-k">Inverter 2 · daily units</span>
-          <span className="spark" aria-hidden>{solarDays.map((v, i) => <i key={i} style={{ height: `${v ? (v / 64) * 100 : 6}%` }} className={v ? '' : 'z'} />)}</span>
-          <span className="f-warn"><Icon.flag />3 days at zero output</span>
-        </div>
-        <div className="float f3 wa">
-          <span className="f-k">WhatsApp · Pramaan</span>
-          <p><b>{t.name}</b>, {monthLabel(m)}. Overall grade {monthReport(t, m).overall}. Tap any number to see where it came from.</p>
-        </div>
-        <div className="float f4">
-          <span className="f-k">Second record</span>
-          <b>Pollution board lab test</b>
-          <span className="muted">checks the sewage plant report</span>
-        </div>
+        <Fan t={t} />
+        <Sparkle className="hero-spark" size={34} />
       </div>
     </section>
+  )
+}
+
+/** Five measure cards spring in one after another, settle as a stack, then fan out behind the phone.
+ *  Timing follows the "card-stack" shot of video-shotcraft: accelerating stagger, spring damping 13 and
+ *  stiffness 150 for the entrance, a single shared spring (damping 20, stiffness 95) for the fan, and the
+ *  pivot placed below the cards so they open like a hand of cards. */
+function Fan({ t }: { t: Township }) {
+  const m = latestCompleteMonth(t)!
+  const x = monthReport(t, m)
+  const reduce = useReducedMotion()
+  const [open, setOpen] = useState(!!reduce)
+  useEffect(() => { if (reduce) return; const id = setTimeout(() => setOpen(true), 1400); return () => clearTimeout(id) }, [reduce])
+  const n = x.keys.length
+  return (
+    <div className="fan" aria-hidden>
+      {x.keys.map((k, i) => {
+        const kk = i - (n - 1) / 2
+        const delay = 0.15 + 0.9 * (1 - Math.pow(1 - i / n, 2)) // gaps shrink: thud, thud, thud-thud
+        return (
+          <motion.div key={k} className={`fan-c ${i === Math.floor(n / 2) ? 'dark' : ''}`} style={{ zIndex: i }}
+            initial={reduce ? false : { y: 520, rotate: (i % 2 ? 9 : -9), opacity: 0 }}
+            animate={open ? { y: 90 + Math.abs(kk) * 26, x: kk * 215, rotate: kk * 7, opacity: 1 } : { y: 0, x: (i % 2 ? 6 : -6), rotate: (i % 2 ? 2.5 : -2.5), opacity: 1 }}
+            transition={open ? { type: 'spring', damping: 20, stiffness: 95 } : { type: 'spring', damping: 13, stiffness: 150, delay }}>
+            <header><span className="ph-i"><IndIcon k={k} /></span><b>{IND[k].name}</b><G g={x.readings[k].grade} /></header>
+            <span className="fan-v num">{fmt(x.readings[k].value, 0)}</span>
+            <small>{IND[k].unit}</small>
+          </motion.div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -404,7 +415,7 @@ function Who() {
   ]
   return (
     <section className="who wrap" id="who">
-      <h2 className="h2" data-r>Four groups gain from one honest number.</h2>
+      <h2 className="h2" data-r>Who pays, and what each gets.</h2>
       <div className="who-grid">{items.map((x, i) => <article key={x.tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><span className="tag">{x.tag}</span><h3>{x.h}</h3><p>{x.p}</p></article>)}</div>
     </section>
   )

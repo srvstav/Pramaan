@@ -6,9 +6,9 @@
 // its spring values), rebuilt on the same Motion library so the deck can be driven from the tabs below it.
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { Grade, Key, QuarterResult } from '../lib/model'
-import { GRADES, IND, LOSS_BASIS, TOLERANCE, fmt, rupees } from '../lib/model'
+import { GRADES, IND, TOLERANCE, fmt, rupees } from '../lib/model'
 import { BANDS } from '../lib/score'
 import { roundRs } from '../lib/report'
 import { G, IndIcon } from './bits'
@@ -29,32 +29,67 @@ function useCount(to: number, ms = 900) {
   return v
 }
 
-/** The overall grade, centred, with the score on the A-to-E scale beneath it. */
-export function GradeHero({ grade, score, why, caption, promised, dark }: { grade: Grade; score: number; why: string; caption: ReactNode; promised?: Grade; dark?: boolean }) {
+/**
+ * The overall grade on a dark card, centred at the top. Its motion follows two recipes from the
+ * video-shotcraft shot library, scaled down from film to interface: "spotlight-hero-card" (the card rises
+ * with a small overshoot, floats with a slow bob, and a light beam runs twice around its outline) and a
+ * pointer or phone tilt that gives the card depth. The frosted top edge follows the "glass-product" style
+ * of Lemo-Opuscar: one accent colour, used only for light.
+ */
+export function GradeHero({ grade, score, why, caption, promised, money, action }: { grade: Grade; score: number; why: string; caption: ReactNode; promised?: Grade; money?: ReactNode; action?: ReactNode }) {
   const shown = useCount(Math.round(score))
-  // Bands from E on the left to A on the right, each as wide as its share of 0 to 100.
+  const reduce = useReducedMotion()
+  const rx = useMotionValue(0), ry = useMotionValue(0)
+  const srx = useSpring(rx, { stiffness: 160, damping: 18 }), sry = useSpring(ry, { stiffness: 160, damping: 18 })
+  const glareX = useTransform(sry, [-8, 8], ['20%', '80%'])
+  const glare = useMotionTemplate`radial-gradient(120% 80% at ${glareX} 0%, rgba(255,255,255,.16), transparent 60%)`
+  useEffect(() => {
+    if (reduce || !('DeviceOrientationEvent' in window)) return
+    const f = (e: DeviceOrientationEvent) => { if (e.gamma == null || e.beta == null) return; ry.set(Math.max(-8, Math.min(8, e.gamma / 4))); rx.set(Math.max(-8, Math.min(8, (45 - e.beta) / 6))) }
+    window.addEventListener('deviceorientation', f)
+    return () => window.removeEventListener('deviceorientation', f)
+  }, [reduce, rx, ry])
   const edges = [0, ...[...BANDS].reverse(), 100]
   return (
-    <section className={`gh ${dark ? 'gh-dark' : ''}`} aria-label={`Overall grade ${grade}, score ${Math.round(score)} out of 100`}>
-      <p className="gh-cap">{caption}</p>
-      <div className="gh-row">
-        {promised && <div className="gh-side"><span className={`gh-mini gh-ghost`}>{promised}</span><small>Promised</small></div>}
-        <motion.div key={grade + score.toFixed(1)} className={`gh-letter gl-${grade}`}
-          initial={{ opacity: 0, scale: 0.9, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.42, ease }}>{grade}</motion.div>
-        {promised && <div className="gh-side"><span className="gh-mini gh-sc mono">{Math.round(shown)}</span><small>Score</small></div>}
-      </div>
-      {!promised && <p className="gh-score"><b className="mono">{Math.round(shown)}</b> out of 100</p>}
-      <div className="gh-bar" aria-hidden>
-        <div className="gh-track">
-          {edges.slice(0, -1).map((e, i) => <span key={i} style={{ flexGrow: edges[i + 1] - e }} className={score >= e && (score < edges[i + 1] || edges[i + 1] === 100) ? 'on' : ''} />)}
-          <motion.i className="gh-pin" initial={{ left: '0%' }} animate={{ left: `${Math.min(99, Math.max(1, score))}%` }} transition={{ duration: 0.9, ease }} />
-        </div>
-        <div className="gh-labels">{edges.slice(0, -1).map((e, i) => <span key={i} style={{ flexGrow: edges[i + 1] - e }}>{GRADES[4 - i]}</span>)}</div>
+    <section className="gh" aria-label={`Overall grade ${grade}, score ${Math.round(score)} out of 100`}>
+      <div className="gc-stage"
+        onPointerMove={e => { if (reduce || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); ry.set(((e.clientX - r.left) / r.width - 0.5) * 14); rx.set(-((e.clientY - r.top) / r.height - 0.5) * 12) }}
+        onPointerLeave={() => { rx.set(0); ry.set(0) }}>
+        <motion.div className="gc" style={{ rotateX: srx, rotateY: sry }}
+          initial={reduce ? false : { y: 36, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, ease: [0.2, 1.25, 0.3, 1] }}>
+          <div className="gc-bob">
+            <motion.i className="gc-glare" style={{ background: glare }} />
+            {!reduce && <svg className="gc-beam" aria-hidden preserveAspectRatio="none"><rect x="1" y="1" rx="27" pathLength={1} /></svg>}
+            <Sparkle />
+            <div className="gc-top"><span>{caption}</span>{action}</div>
+            <div className="gh-row">
+              {promised && <div className="gh-side"><span className="gh-mini gh-ghost">{promised}</span><small>Promised</small></div>}
+              <motion.div key={grade + score.toFixed(1)} className={`gh-letter gl-${grade}`}
+                initial={reduce ? false : { opacity: 0, scale: 0.85, filter: 'blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                transition={{ duration: 0.5, delay: 0.12, ease }}>{grade}</motion.div>
+              {promised && <div className="gh-side"><span className="gh-mini gh-sc mono">{Math.round(shown)}</span><small>Score</small></div>}
+            </div>
+            {!promised && <p className="gh-score"><b className="mono">{Math.round(shown)}</b> out of 100</p>}
+            <div className="gh-bar" aria-hidden>
+              <div className="gh-track">
+                {edges.slice(0, -1).map((e, i) => <span key={i} style={{ flexGrow: edges[i + 1] - e }} className={score >= e && (score < edges[i + 1] || edges[i + 1] === 100) ? 'on' : ''} />)}
+                <motion.i className="gh-pin" initial={{ left: '0%' }} animate={{ left: `${Math.min(99, Math.max(1, score))}%` }} transition={{ duration: 0.9, delay: 0.2, ease }} />
+              </div>
+              <div className="gh-labels">{edges.slice(0, -1).map((e, i) => <span key={i} style={{ flexGrow: edges[i + 1] - e }}>{GRADES[4 - i]}</span>)}</div>
+            </div>
+            {money && <div className="gc-money">{money}</div>}
+          </div>
+        </motion.div>
       </div>
       <p className="gh-why">{why}</p>
     </section>
   )
+}
+
+/** A four-point star in the accent colour, turning slowly. */
+export function Sparkle({ className = 'gc-spark', size = 26 }: { className?: string; size?: number }) {
+  return <svg className={className} width={size} height={size} viewBox="0 0 24 24" aria-hidden><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z" fill="currentColor" /></svg>
 }
 
 /** A deck of cards. The top card can be swiped left or right; the tabs below jump to any card. */
@@ -125,12 +160,11 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
       </div>
       <MiniScale k={k} v={x.value} />
       <dl className="mc-rows">
-        <div><dt>Money this {periodWord}</dt><dd>{money === null ? 'Counted once the bill is in' : k === 'reuse' ? 'Counted under water drawn' : k === 'waste' ? 'None: Indore’s waste fee is flat' : money < 500 ? 'At the A-grade level' : <><b className="mono">{roundRs(money)}</b> above the A level</>}</dd></div>
-        <div><dt>Share of the grade</dt><dd><b className="mono">{Math.round(r.score.weights[k] * 100)}%</b> weight · <b className="mono">{Math.round(r.score.parts[k])}</b>/100</dd></div>
-        <div><dt>Second record</dt><dd>{x.value === null ? 'Waiting for the document' : x.gap === null ? 'Not needed' : x.flagged ? `${fmt(x.gap * 100, 1)}% apart, above the ${TOLERANCE * 100}% limit` : 'Agrees within the limit'}</dd></div>
+        <div><dt>Above the A level</dt><dd>{money === null ? 'Bill not in yet' : k === 'reuse' ? 'Counted in water' : k === 'waste' ? '₹0, flat city fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
+        <div><dt>Weight · score</dt><dd><b className="mono">{Math.round(r.score.weights[k] * 100)}%</b> weight · <b className="mono">{Math.round(r.score.parts[k])}</b>/100</dd></div>
+        <div><dt>Second record</dt><dd>{x.value === null ? 'Waiting' : x.gap === null ? 'Not needed' : x.flagged ? `${fmt(x.gap * 100, 1)}% apart, over the ${TOLERANCE * 100}% limit` : 'Matches'}</dd></div>
       </dl>
-      <p className="mc-basis">{LOSS_BASIS[k]}</p>
-      {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the bills behind it' : 'See the bills behind it'}</button>}
+      {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the records' : 'See the records'}</button>}
     </article>
   )
 }
@@ -154,14 +188,14 @@ function gradeOf(k: Key, v: number): Grade {
 /** The tab label under the deck: short name and grade letter. */
 export const MeasureTab = ({ k, g }: { k: Key; g: Grade }) => <><span>{IND[k].short}</span><small className={`tg-${g}`}>{g}</small></>
 
-/** The month's money in one line under the grade. */
+/** The period's money, short, for the grade card. */
 export function MoneyLine({ lost, homes, uncounted, periodWord }: { lost: number; homes: number; uncounted: Key[]; periodWord: string }) {
   return (
-    <section className="ml">
+    <>
       {lost < 500
-        ? <p><b>No money lost this {periodWord}.</b> The township spent no more than an A-grade township of its size would.</p>
-        : <p><b className="mono ml-n">{roundRs(lost)}</b> more than an A-grade township of the same size would spend this {periodWord}, about <b>{rupees(lost / homes)}</b> for each home.</p>}
-      {uncounted.length > 0 && <p className="ml-note">{uncounted.map(k => IND[k].name).join(' and ')} {uncounted.length === 1 ? 'is' : 'are'} left out until {uncounted.length === 1 ? 'its document is' : 'their documents are'} uploaded.</p>}
-    </section>
+        ? <p><b>₹0</b> spent above the A-grade level this {periodWord}</p>
+        : <p><b className="mono">{roundRs(lost)}</b> spent above the A-grade level this {periodWord} · <b className="mono">{rupees(lost / homes)}</b> per home</p>}
+      {uncounted.length > 0 && <small>Not yet counted: {uncounted.map(k => IND[k].short.toLowerCase()).join(', ')}</small>}
+    </>
   )
 }

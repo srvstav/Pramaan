@@ -41,10 +41,10 @@ export default function CommitteeApp() {
           <Route path="i/:key" element={<Detail t={t} />} />
         </Routes>
         <nav className="tabs">
-          <NavLink end to="/app"><Icon.home /><span>Home</span></NavLink>
-          <NavLink to="/app/bills"><Icon.bills /><span>Bills</span></NavLink>
-          <NavLink to="/app/faults"><Icon.tool /><span>Faults</span></NavLink>
-          <NavLink to="/app/share"><Icon.report /><span>Report</span></NavLink>
+          <NavLink end to="/app" aria-label="Home"><Icon.home /><span>Home</span></NavLink>
+          <NavLink to="/app/bills" aria-label="Bills"><Icon.bills /><span>Bills</span></NavLink>
+          <NavLink to="/app/faults" aria-label="Faults"><Icon.tool /><span>Faults</span></NavLink>
+          <NavLink to="/app/share" aria-label="Report"><Icon.report /><span>Report</span></NavLink>
         </nav>
       </div>
     </div>
@@ -94,12 +94,12 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
       ) : <div className="task task-done"><Icon.check /><b>All bills for {quarterLabel(open.quarter)} so far are uploaded.</b></div>}
 
       <GradeHero grade={pr.overall} score={pr.score.score} promised={promised}
-        caption={<>Last published grade · {quarterLabel(pq)}</>}
+        caption={<>Published grade · {quarterLabel(pq)}</>}
+        money={<MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />}
         why={explainGrade(pr) + (after !== null && fixGain > 0 ? ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.` : '')} />
       <div className="hc-now cm-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
-      <MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />
 
-      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span className="small muted">Swipe the cards</span></div>
+      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span /></div>
       <CardStack label="Measures" active={i} onActive={setI}
         items={keys.map(k => ({ id: k, tab: <MeasureTab k={k} g={pr.readings[k].grade} />,
           node: <MeasureCard r={pr} k={k} prev={prevQ ? prevQ.readings[k].value : null} periodWord="quarter" onEvidence={() => nav(`/app/i/${k}`)} /> }))} />
