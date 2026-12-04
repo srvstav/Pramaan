@@ -103,8 +103,8 @@ function Hero() {
   return (
     <section className="hero">
       <div className="hero-bg" aria-hidden>
-        <Pic n="houses" className="float3d hf1" />
-        <Pic n="office" className="float3d hf2" />
+        <Pic n="r-tower" className="float3d hf1" />
+        <Pic n="houses" className="float3d hf2" />
         <Pic n="water" className="float3d hf3" />
         <Pic n="solar" className="float3d hf4" />
         <Pic n="energy" className="float3d hf5" />
@@ -179,7 +179,10 @@ function Marquee() {
 function Stakes() {
   return (
     <section className="stakes wrap">
-      <h2 className="h2 statement" data-r>You pay for your township’s water and power through maintenance. <span>Most families never see where that money goes.</span></h2>
+      <div className="stakes-top">
+        <h2 className="h2 statement" data-r>You pay for your township’s water and power through maintenance. <span>Most families never see where that money goes.</span></h2>
+        <Pic n="r-township" className="stakes-pic" alt="A housing township with five apartment towers, rooftop solar, water tanks, a sewage plant and a composter" />
+      </div>
       <div className="stats">
         <div className="stat" data-r><Pic n="money" size={64} /><b><Count to={11.5} format={n => '₹' + n.toFixed(1)} /><small>lakh</small></b><span>a year a 1,000-home township can save</span></div>
         <div className="stat" data-r><Pic n="water" size={64} /><b><Count to={29600} /><small>kL</small></b><span>of water saved a year, about 15%</span></div>
@@ -492,11 +495,11 @@ export default function Site() {
       <Lookup />
       <section className="end">
         <div className="wrap end-in">
-          <Pic n="city" className="end-pic" />
+          <Pic n="r-township" className="end-pic" />
           <h2 className="display end-h" data-r>Start with last quarter’s bills.</h2>
           <p className="lead" data-r>See your township’s first grade, and what each fault costs.</p>
           <div className="cta" data-r><Link to="/app" className="btn btn-pista btn-lg">Open the committee app<Icon.chev /></Link><Link to="/home" className="btn btn-ghost-l btn-lg">Resident app</Link></div>
-          <footer className="foot"><Logo light /><span>Made by Team Pramaan, Manipal University Jaipur, for MFSS SUSTAIN-AI 2026 at IIT Indore. Townships shown are sample data. 3D pictures from Microsoft Fluent Emoji, MIT licence.</span></footer>
+          <footer className="foot"><Logo light /><span>Made by Team Pramaan, Manipal University Jaipur, for MFSS SUSTAIN-AI 2026 at IIT Indore. Townships shown are sample data. Township renders made by the team in three.js; icons from Microsoft Fluent Emoji, MIT licence.</span></footer>
         </div>
       </section>
       <button className={`to-top ${p > 0.08 ? 'show' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to the top"><Icon.chev /></button>

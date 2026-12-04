@@ -54,7 +54,7 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
     <main className="screen ra-home">
       <header className="home-top">
         <div className="rw">
-          <span className="rw-av" aria-hidden><Pic n="office" /></span>
+          <span className="rw-av" aria-hidden><Pic n="r-tower" /></span>
           <div><small>{t.city} · {t.homes.toLocaleString('en-IN')} homes</small>
             <label className="picker">
               <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>

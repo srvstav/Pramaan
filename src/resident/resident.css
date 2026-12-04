@@ -67,3 +67,5 @@
 .lm-rows > li > div { flex-wrap: wrap; }
 .lm-rows .mono { white-space: normal; text-align: left; }
 .lm-list > li { min-width: 0; }
+.rw-av { padding: 2px !important; overflow: hidden; }
+.rw-av .p3 { object-fit: cover; object-position: 50% 15%; transform: scale(1.5) translateY(8%); }
