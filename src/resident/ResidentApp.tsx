@@ -6,12 +6,14 @@ import { weightsFor } from '../lib/score'
 import { ASSUMPTIONS } from '../lib/assumptions'
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, whatsappLink, whatsappText } from '../lib/report'
-import { Icon, IndIcon } from '../ui/bits'
+import { Icon } from '../ui/bits'
 import { Body } from './Report'
 import { tap } from '../native'
 import '../app/app.css'
 import './report.css'
 import './resident.css'
+import { Ind3D, Pic } from '../ui/three'
+import type { PicName } from '../ui/three'
 
 const HOME = 'pramaan.home'
 function useHome() {
@@ -52,7 +54,7 @@ function Home({ t, pick, all }: { t: Township; pick: (id: string) => void; all: 
     <main className="screen ra-home">
       <header className="home-top">
         <div className="rw">
-          <span className="rw-av" aria-hidden>{t.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
+          <span className="rw-av" aria-hidden><Pic n="office" /></span>
           <div><small>{t.city} · {t.homes.toLocaleString('en-IN')} homes</small>
             <label className="picker">
               <select value={t.id} onChange={e => pick(e.target.value)} aria-label="Your township">{all.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
@@ -80,8 +82,9 @@ function Fixes({ t }: { t: Township }) {
   return (
     <main className="screen">
       <header className="top"><h1>Fixes</h1><span className="tag">Sample data</span></header>
-      {t.faults.length === 0 ? <section className="fx-none"><b>No faults confirmed at {t.name} yet.</b><span>When the monthly check spots something unusual, an inspector visits. Anything they confirm appears here with what it costs your home.</span></section> : <>
+      {t.faults.length === 0 ? <section className="fx-none"><Pic n="check" size={72} /><b>No faults confirmed at {t.name} yet.</b><span>When the monthly check spots something unusual, an inspector visits. Anything they confirm appears here with what it costs your home.</span></section> : <>
         <section className="fx-sum">
+          <Pic n="hammer" className="fx-pic" />
           <b className="mono">{rupees(save / t.homes)}</b>
           <span>a year back for your home once the {open.length} open {open.length === 1 ? 'fault is' : 'faults are'} fixed.</span>
           {repair > 0 && <small>The repairs cost {rupees(repair / t.homes)} a home once, so they pay for themselves in about {Math.max(1, Math.round((repair / save) * 12))} months.</small>}
@@ -89,7 +92,7 @@ function Fixes({ t }: { t: Township }) {
         <ul className="faults">
           {list.map(f => (
             <li key={f.id} className={f.fixed ? 'fixed' : ''}>
-              <div className="f-head"><span className="mc-i"><IndIcon k={f.key} /></span><b>{f.title}</b><span className={`tag ${f.fixed ? 'tag-ok' : ''}`}>{f.fixed ? 'Fixed' : 'Open'}</span></div>
+              <div className="f-head"><span className="mc-i"><Ind3D k={f.key} /></span><b>{f.title}</b><span className={`tag ${f.fixed ? 'tag-ok' : ''}`}>{f.fixed ? 'Fixed' : 'Open'}</span></div>
               <p>{f.fix}</p>
               <dl className="f-nums f3">
                 <div><dt>Wasted a year</dt><dd>{f.quantity.replace(/ a year$/, '')}</dd></div>
@@ -104,15 +107,19 @@ function Fixes({ t }: { t: Township }) {
 }
 
 function About() {
+  const steps: [PicName, string, string][] = [
+    ['receipt', 'Bills go in', 'Your manager uploads them each month.'],
+    ['search', 'Each one is checked', 'Against the bank, the lab or the meter.'],
+    ['chart', 'You get a grade', 'A to E for each measure, and one overall.'],
+    ['chat', 'Everyone sees it', 'Here and on WhatsApp, on the same day.'],
+  ]
   return (
     <main className="screen ra-about">
       <header className="top"><h1>How it works</h1></header>
-      <ol className="ra-steps">
-        <li><b>Bills go in</b><span>Each month your facility manager uploads the township’s bills and plant reports.</span></li>
-        <li><b>Each one is checked</b><span>Against the bank statement, the lab test or the solar meter. If they disagree, the worse figure counts.</span></li>
-        <li><b>You get a grade</b><span>Each measure gets A to E, and together they make the overall grade.</span></li>
-        <li><b>Everyone sees the same report</b><span>Here and on WhatsApp. If a number looks wrong, tap “I doubt this”.</span></li>
+      <ol className="ra-steps3">
+        {steps.map(([n, h, p], i) => <li key={h}><Pic n={n} size={64} /><div><small className="mono">0{i + 1}</small><b>{h}</b><span>{p}</span></div></li>)}
       </ol>
+      <div className="ra-doubt"><Pic n="question" size={48} /><span>A number looks wrong? Open it and tap <b>I doubt this</b>.</span></div>
       <Link className="btn btn-line btn-block" to="/app">Committee login</Link>
     </main>
   )
@@ -123,21 +130,20 @@ function Learn() {
   return (
     <main className="screen lm">
       <header className="top"><h1>Learn more</h1></header>
-      <p className="muted small">Everything behind your report: where each number comes from, the rates we use and how the grade is worked out. The townships here are samples.</p>
+      <div className="lm-hero"><Pic n="books" size={64} /><span>Where each number comes from, the rates we use and how the grade is worked out.</span></div>
 
       <h2 className="sec">Where each number comes from</h2>
       <ul className="lm-list">
         {KEYS.map(k => (
-          <li key={k}>
-            <div className="lm-h"><span className="mc-i"><IndIcon k={k} /></span><b>{IND[k].name}</b><span className="muted small">{IND[k].unit}</span></div>
+          <li key={k}><details>
+            <summary className="lm-h"><span className="mc-i"><Ind3D k={k} /></span><span><b>{IND[k].name}</b><small>{IND[k].unit} · {Math.round(W[k] * 100)}% of the grade</small></span><Icon.chev /></summary>
             <dl>
               <div><dt>Read from</dt><dd>{IND[k].primary}</dd></div>
               <div><dt>Checked against</dt><dd>{IND[k].check}</dd></div>
               <div><dt>Grade limits</dt><dd className="mono">{GRADES.slice(0, 4).map((g, i) => `${g} ${IND[k].lowerIsBetter ? '≤' : '≥'}${IND[k].limits[i]}`).join(' · ')}</dd></div>
-              <div><dt>Weight</dt><dd className="mono">{Math.round(W[k] * 100)}%</dd></div>
               <div><dt>Money</dt><dd>{LOSS_BASIS[k]}</dd></div>
             </dl>
-          </li>))}
+          </details></li>))}
       </ul>
 
       <h2 className="sec">Rates and assumptions</h2>

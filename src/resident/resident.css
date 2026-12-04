@@ -39,3 +39,31 @@
 .fx-none span { color: var(--ink-2); font-size: 14px; }
 .f-nums dt { white-space: nowrap; }
 .f-nums dd { font-size: 15px; }
+
+/* ---------- 3D pictures in the resident app ---------- */
+.rw-av { background: #fff !important; padding: 6px; box-shadow: 0 6px 16px -8px rgba(18, 20, 16, .35); }
+.rw-av .p3 { width: 100%; height: 100%; }
+.fx-sum { position: relative; overflow: hidden; }
+.fx-sum .fx-pic { position: absolute; right: -6px; top: -4px; width: 92px; height: 92px; transform: rotate(12deg); filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .45)); }
+.fx-sum > b, .fx-sum > span { padding-right: 70px; }
+.fx-none { justify-items: center; text-align: center; }
+.ra-steps3 { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ra-steps3 li { display: grid; gap: 10px; padding: 16px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+.ra-steps3 li .p3 { filter: drop-shadow(0 10px 10px rgba(40, 60, 10, .2)); }
+.ra-steps3 div { display: grid; gap: 2px; }
+.ra-steps3 small { font-size: 11.5px; color: var(--ink-3); }
+.ra-steps3 b { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+.ra-steps3 span { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+.ra-doubt { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; background: var(--ink); color: #c9cfbd; font-size: 14.5px; }
+.ra-doubt b { color: var(--lime); }
+.lm-hero { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--lime); font-size: 14.5px; color: var(--ink); }
+.lm-list details summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; margin: 0; }
+.lm-list details summary::-webkit-details-marker { display: none; }
+.lm-list details summary > span:nth-child(2) { flex: 1; display: grid; }
+.lm-list details summary small { font-size: 12.5px; color: var(--ink-3); }
+.lm-list details summary > svg { width: 18px; height: 18px; transform: rotate(90deg); transition: transform 200ms var(--ease); color: var(--ink-3); }
+.lm-list details[open] summary > svg { transform: rotate(-90deg); }
+.lm-list details[open] summary { margin-bottom: 10px; }
+.lm-rows > li > div { flex-wrap: wrap; }
+.lm-rows .mono { white-space: normal; text-align: left; }
+.lm-list > li { min-width: 0; }

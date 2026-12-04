@@ -11,9 +11,10 @@ import type { Grade, Key, QuarterResult } from '../lib/model'
 import { GRADES, IND, fmt, rupees } from '../lib/model'
 import { BANDS } from '../lib/score'
 import { roundRs } from '../lib/report'
-import { G, IndIcon } from './bits'
+import { G } from './bits'
 import { tap } from '../native'
 import './grading.css'
+import { Ind3D, Pic } from './three'
 
 const ease = [0.23, 1, 0.32, 1] as const
 
@@ -78,7 +79,7 @@ export function GradeHero({ grade, score, why, caption, promised, money, action 
               </div>
               <div className="gh-labels">{edges.slice(0, -1).map((e, i) => <span key={i} style={{ flexGrow: edges[i + 1] - e }}>{GRADES[4 - i]}</span>)}</div>
             </div>
-            {money && <div className="gc-money">{money}</div>}
+            {money && <div className="gc-money"><Pic n="money" className="gc-mpic" /><div>{money}</div></div>}
           </div>
         </motion.div>
       </div>
@@ -89,7 +90,7 @@ export function GradeHero({ grade, score, why, caption, promised, money, action 
 
 /** A glossy 3D ball carrying a measure's icon, used as illustration on the website hero. */
 export function Orb({ k, tone = 'lime', size = 88, style }: { k: Key; tone?: 'lime' | 'white' | 'ink'; size?: number; style?: CSSProperties }) {
-  return <span className={`orb orb-${tone}`} style={{ width: size, height: size, ...style }} aria-hidden><IndIcon k={k} /></span>
+  return <span className={`orb orb-${tone}`} style={{ width: size, height: size, ...style }} aria-hidden><Ind3D k={k} /></span>
 }
 
 /** A four-point star in the accent colour, turning slowly. */
@@ -157,7 +158,7 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
   return (
     <article className="mc">
       <header className="mc-head">
-        <span className="mc-i"><IndIcon k={k} /></span>
+        <span className="mc-i"><Ind3D k={k} /></span>
         <div className="mc-t"><b>{d.name}</b><span>{d.unit}</span></div>
         <G g={x.grade} />
       </header>
@@ -192,7 +193,7 @@ function gradeOf(k: Key, v: number): Grade {
 }
 
 /** The tab label under the deck: short name and grade letter. */
-export const MeasureTab = ({ k, g }: { k: Key; g: Grade }) => <><span className="tb-ic"><IndIcon k={k} /><small className={`tg-${g}`}>{g}</small></span><span>{IND[k].short}</span></>
+export const MeasureTab = ({ k, g }: { k: Key; g: Grade }) => <><span className="tb-ic"><Ind3D k={k} /><small className={`tg-${g}`}>{g}</small></span><span>{IND[k].short}</span></>
 
 /** The period's money, short, for the grade card. */
 export function MoneyLine({ lost, homes, uncounted, periodWord }: { lost: number; homes: number; uncounted: Key[]; periodWord: string }) {

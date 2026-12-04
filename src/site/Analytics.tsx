@@ -9,8 +9,10 @@ import { findAnomalies } from '../lib/anomaly'
 import type { Anomaly } from '../lib/anomaly'
 import { roundRs } from '../lib/report'
 import { useTownships } from '../lib/store'
-import { G, IndIcon } from '../ui/bits'
+import { G } from '../ui/bits'
 import './analytics.css'
+import { Ind3D, Pic } from '../ui/three'
+import type { PicName } from '../ui/three'
 
 const W = weightsFor(KEYS)
 const MONEY_KEYS: Key[] = ['water', 'energy', 'solar']
@@ -100,8 +102,8 @@ export default function Analytics() {
       <figure className="an-card an-wide" id="an-faults">
         <figcaption><b>Faults, from flag to fix</b><span>The finder compares each month with the township’s own last six months and checks each pair of records. A flag sends an inspector, and only what the inspector confirms reaches the residents’ Fixes list with its cost.</span></figcaption>
         {t.faults.length + toVisit.length ? <ul className="an-faults">
-          {t.faults.map(f => { const g = flagOf(f.key); return <li key={f.id}><span className="mc-i"><IndIcon k={f.key} /></span><div><b>{f.title}</b><p>{f.found}</p><small>{g ? `Flagged by the finder: ${g.a.title.toLowerCase()}. ` : ''}Fix: {f.fix} Worth {lakh(f.rupeesPerYear)} a year, repair {lakh(f.repairRs)} once.</small></div><span className={`an-lv ${f.fixed ? 'medium' : 'high'}`}>{f.fixed ? 'Fixed' : 'Confirmed'}</span></li> })}
-          {toVisit.map(({ a, also }) => <li key={a.id}><span className="mc-i"><IndIcon k={a.key} /></span><div><b>{a.title}</b><p>{a.detail}</p><small>{monthLabel(a.month)}{also.length ? `, also ${also.map(monthLabel).join(', ')}` : ''} · {a.cause}</small></div><span className="an-lv medium">Inspector to visit</span></li>)}
+          {t.faults.map(f => { const g = flagOf(f.key); return <li key={f.id}><span className="mc-i"><Ind3D k={f.key} /></span><div><b>{f.title}</b><p>{f.found}</p><small>{g ? `Flagged by the finder: ${g.a.title.toLowerCase()}. ` : ''}Fix: {f.fix} Worth {lakh(f.rupeesPerYear)} a year, repair {lakh(f.repairRs)} once.</small></div><span className={`an-lv ${f.fixed ? 'medium' : 'high'}`}>{f.fixed ? 'Fixed' : 'Confirmed'}</span></li> })}
+          {toVisit.map(({ a, also }) => <li key={a.id}><span className="mc-i"><Ind3D k={a.key} /></span><div><b>{a.title}</b><p>{a.detail}</p><small>{monthLabel(a.month)}{also.length ? `, also ${also.map(monthLabel).join(', ')}` : ''} · {a.cause}</small></div><span className="an-lv medium">Inspector to visit</span></li>)}
         </ul>
           : <p className="an-note">Nothing unusual in {t.name}’s last twelve months.</p>}
         {waiting.length > 0 && <p className="an-wait"><b>Waiting for records.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 ? 'are' : 'is'} still to come. These are not faults, but the month stays provisional until they arrive.</p>}
@@ -220,7 +222,7 @@ function ReadingsTable({ t, data }: { t: Township; data: Row[] }) {
         <tbody>
           {keys.map(k => (
             <tr key={k}>
-              <td><span className="an-m"><IndIcon k={k} /><span>{IND[k].name}<small>{IND[k].unit}</small></span></span></td>
+              <td><span className="an-m"><Ind3D k={k} /><span>{IND[k].name}<small>{IND[k].unit}</small></span></span></td>
               {data.map(p => { const r = p.r.readings[k]; return <td key={p.m} className="r"><span className="an-v"><span className="num">{r.value === null ? '–' : fmt(r.value, 0)}</span><G g={r.grade} /></span></td> })}
               <td className="r num">{Math.round(W[k] * 100)}%</td>
             </tr>))}
@@ -260,7 +262,7 @@ function Model() {
       <div className="scroll"><table className="an-t">
         <thead><tr><th>Measure</th><th className="r">Money</th><th className="r">Health and legal</th><th className="r">Environment</th><th className="r">Weight</th><th>Why</th></tr></thead>
         <tbody>{KEYS.map(k => (
-          <tr key={k}><td><span className="an-m"><IndIcon k={k} /><span>{IND[k].name}</span></span></td><td className="r num">{fmt(FACTORS[k].money, 2)}</td><td className="r num">{fmt(FACTORS[k].health, 1)}</td><td className="r num">{fmt(FACTORS[k].env, 1)}</td><td className="r num"><b>{Math.round(W[k] * 100)}%</b></td><td className="an-why">{FACTORS[k].why}</td></tr>))}
+          <tr key={k}><td><span className="an-m"><Ind3D k={k} /><span>{IND[k].name}</span></span></td><td className="r num">{fmt(FACTORS[k].money, 2)}</td><td className="r num">{fmt(FACTORS[k].health, 1)}</td><td className="r num">{fmt(FACTORS[k].env, 1)}</td><td className="r num"><b>{Math.round(W[k] * 100)}%</b></td><td className="an-why">{FACTORS[k].why}</td></tr>))}
         </tbody>
       </table></div>
       <ul className="an-caps">
@@ -288,20 +290,20 @@ function Sources() {
 }
 
 export function Built() {
-  const items = [
-    ['Bill reader', 'Reads figures from PDF bills with pdf.js and from photos with Tesseract OCR. The facility manager confirms each one.'],
-    ['Second-record check', 'Matches each bill with its bank payment, the plant report with its lab test, and the inverter with the solar meter, within 8%.'],
-    ['Weighted grade', 'Turns each measure into a 0 to 100 score, weights it by money, health and environment, and applies four caps.'],
-    ['Money model', 'Prices every month’s gap to the A level at the township’s own water and electricity rates.'],
-    ['Fault finder', 'Robust z-scores against each township’s own six-month median, a Theil-Sen drift test and record checks.'],
-    ['Resident app', 'The same monthly report for every home, with WhatsApp sharing, records behind each number and an “I doubt this” button.'],
-    ['Committee app', 'Monthly bill upload, a list of what is missing, faults with repair costs and a public label with a QR code.'],
-    ['Android build', 'Built with Capacitor on every change, so the latest APK is always ready to install.'],
+  const items: [PicName, string, string][] = [
+    ['receipt', 'Bill reader', 'Reads PDFs with pdf.js and photos with Tesseract OCR.'],
+    ['check', 'Second-record check', 'Matches every bill with a payment, lab test or meter, within 8%.'],
+    ['chart', 'Weighted grade', 'Scores 0 to 100, weighted by money, health and environment, with four caps.'],
+    ['money', 'Money model', 'Prices each month’s gap to the A level at the township’s own rates.'],
+    ['search', 'Fault finder', 'Robust z-scores and a Theil-Sen drift test on each township’s own history.'],
+    ['phone', 'Resident app', 'One report for every home, WhatsApp sharing and “I doubt this”.'],
+    ['clipboard', 'Committee app', 'Monthly uploads, missing records, faults with repair costs, a QR label.'],
+    ['hammer', 'Android build', 'Built with Capacitor on every change, ready to install.'],
   ]
   return (
     <figure className="an-card an-wide">
-      <figcaption><b>What we built</b><span>Everything on this site runs on working code, and the sample townships go through the same steps a real one would.</span></figcaption>
-      <ol className="an-built">{items.map(([h, p], i) => <li key={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{h}</b><p>{p}</p></li>)}</ol>
+      <figcaption><b>What we built</b><span>Everything on this page runs on working code.</span></figcaption>
+      <ol className="an-built">{items.map(([n, h, p]) => <li key={h}><Pic n={n} size={52} /><b>{h}</b><p>{p}</p></li>)}</ol>
     </figure>
   )
 }

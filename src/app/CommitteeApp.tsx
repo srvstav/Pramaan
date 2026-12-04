@@ -4,13 +4,14 @@ import QRCode from 'qrcode'
 import type { Key, MonthDocs, Township } from '../lib/model'
 import { IND, KEYS, TOLERANCE, feeFor, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
 import { store, useTownship, useTownships } from '../lib/store'
-import { G, Icon, IndIcon, Scale } from '../ui/bits'
+import { G, Icon, Scale } from '../ui/bits'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
 import '../resident/report.css'
 import { publicUrl } from '../site/Label'
 import { explainGrade, latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
 import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
 import './app.css'
+import { Ind3D } from '../ui/three'
 
 const CUR = 'pramaan.current'
 function useCurrent() {
@@ -136,7 +137,7 @@ function Bills({ t }: { t: Township }) {
       <ul className="docs">
         {list.map(d => { const ok = docDone(rec, d.key); const chk = ok ? d.check(rec!) : null; return (
           <li key={d.key}><button onClick={() => setEdit(d.key)}>
-            <span className="li-i"><IndIcon k={d.ind} /></span>
+            <span className="li-i"><Ind3D k={d.ind} /></span>
             <span className="li-t"><b>{d.title}</b><span>{ok ? d.summary(rec!) : d.needs}</span>
               {chk && <span className={`tag ${chk.ok ? 'tag-ok' : 'tag-warn'}`}>{chk.text}</span>}</span>
             {ok ? <span className={`done ${chk && !chk.ok ? 'warn' : ''}`} aria-label={chk && !chk.ok ? 'Uploaded, needs attention' : 'Uploaded and matched'}>{chk && !chk.ok ? '!' : <Icon.check />}</span> : <span className="btn btn-lime btn-sm">Upload</span>}
@@ -160,7 +161,7 @@ function Faults({ t }: { t: Township }) {
         <ul className="faults">
           {t.faults.map(f => { const months = Math.max(1, Math.round((f.repairRs / f.rupeesPerYear) * 12)); return (
             <li key={f.id} className={f.fixed ? 'fixed' : ''}>
-              <div className="f-head"><span className="li-i"><IndIcon k={f.key} /></span><b>{f.title}</b></div>
+              <div className="f-head"><span className="li-i"><Ind3D k={f.key} /></span><b>{f.title}</b></div>
               <p>{f.found}</p>
               <p><b className="f-fix">Fix:</b> {f.fix}</p>
               <dl className="f-nums">
