@@ -1,0 +1,129 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+const P = new URLSearchParams(location.search)
+const mode = P.get('mode') || 'township'
+const W = +(P.get('w') || 2400), H = +(P.get('h') || 2000)
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setPixelRatio(1); r.setSize(W, H)
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05
+r.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(r.domElement)
+const scene = new THREE.Scene()
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .82, metalness: 0, ...o })
+const mats = {
+  base: M('#eef2e2'), lawn: M('#a6d65e'), lawn2: M('#93c94f'), road: M('#d6dacb'), dash: M('#ffffff'),
+  wall: M('#f6f3ea'), wall2: M('#ece7da'), terr: M('#e29a6b'), lime: M('#cdee6f'), ink: M('#2a2f26'),
+  glass: M('#7fb3dd', { roughness: .25, metalness: .1 }), glassD: M('#5d93c4', { roughness: .25 }),
+  panel: M('#24345a', { roughness: .35, metalness: .3 }), frame: M('#c9ced6', { roughness: .5, metalness: .4 }),
+  tank: M('#3d86d6', { roughness: .5 }), water: M('#6cc3e8', { roughness: .15 }), trunk: M('#8a6145'),
+  leaf: M('#5cae47'), leaf2: M('#78c255'), leaf3: M('#4f9c3f'), soil: M('#7a5537'), path: M('#f3efe3'),
+  car1: M('#e5533d', { roughness: .4 }), car2: M('#f2b632', { roughness: .4 }), car3: M('#ffffff', { roughness: .4 }), car4: M('#3e7bd6', { roughness: .4 }),
+}
+function box(w, h, d, m, x, y, z, rad = 0, parent = scene) {
+  const g = rad ? new RoundedBoxGeometry(w, h, d, 4, rad) : new THREE.BoxGeometry(w, h, d)
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o
+}
+function cyl(rt, rb, h, m, x, y, z, seg = 40, parent = scene) {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o
+}
+function sph(rad, m, x, y, z, parent = scene) {
+  const o = new THREE.Mesh(new THREE.SphereGeometry(rad, 48, 32), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o
+}
+function tree(x, z, s = 1) {
+  cyl(.18 * s, .24 * s, 1.4 * s, mats.trunk, x, .7 * s, z, 16)
+  const l = [mats.leaf, mats.leaf2, mats.leaf3][Math.abs(Math.round(x * 7 + z * 3)) % 3]
+  sph(1.05 * s, l, x, 2.0 * s, z); sph(.75 * s, l, x + .35 * s, 2.7 * s, z - .2 * s)
+}
+function solarRow(x, y, z, n, rot = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; scene.add(g)
+  for (let i = 0; i < n; i++) {
+    const p = box(1.5, .08, 1.15, mats.panel, (i - (n - 1) / 2) * 1.62, .4, 0, .03, g); p.rotation.x = -.18; box(1.56, .04, 1.2, mats.frame, (i - (n - 1) / 2) * 1.62, .34, 0, 0, g).rotation.x = -.18
+    box(.06, .4, .06, mats.frame, (i - (n - 1) / 2) * 1.62, .18, .3, 0, g)
+  }
+}
+/** An apartment tower: floors with window bands and balconies, a parapet, a water tank and solar on the roof. */
+function tower(x, z, floors, w = 6, d = 6, accent = mats.wall, solar = true) {
+  const fh = 1.15, h = floors * fh
+  box(w, h, d, mats.wall, x, h / 2 + .2, z, .25)
+  // accent corner column
+  box(1.2, h + .3, 1.2, accent, x + w / 2 - .45, (h + .3) / 2 + .2, z + d / 2 - .45, .2)
+  for (let f = 0; f < floors; f++) {
+    const y = .2 + f * fh + fh * .55
+    // window bands on the two visible faces
+    for (let c = 0; c < 3; c++) {
+      const off = (c - 1) * (w / 3.1)
+      box(1.15, .62, .06, (f + c) % 4 ? mats.glass : mats.glassD, x + off - .3, y, z + d / 2 + .01)
+      box(.06, .62, 1.15, (f + c) % 4 ? mats.glass : mats.glassD, x + w / 2 + .01, y, z + off - .3)
+    }
+    if (f % 1 === 0) { box(w * .42, .1, .55, mats.wall2, x - w * .18, .2 + f * fh + .08, z + d / 2 + .27, .04); box(.55, .1, w * .42, mats.wall2, x + w / 2 + .27, .2 + f * fh + .08, z - d * .18, .04) }
+  }
+  const top = h + .2
+  box(w, .35, d, mats.wall2, x, top + .17, z, .12)
+  box(w - .5, .1, d - .5, M('#dfe3d6'), x, top + .3, z)
+  cyl(.75, .75, 1.3, mats.tank, x - w / 2 + 1.2, top + 1.0, z - d / 2 + 1.2)
+  cyl(.78, .78, .1, M('#2f6fb8'), x - w / 2 + 1.2, top + 1.7, z - d / 2 + 1.2)
+  if (solar) { solarRow(x + .4, top + .3, z + .3, 3); solarRow(x + .4, top + .3, z + 1.7, 3) }
+}
+function car(x, z, m, rot = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(1.35); g.rotation.y = rot; scene.add(g)
+  box(1.7, .45, .85, m, 0, .45, 0, .18, g); box(.95, .38, .75, m, -.1, .82, 0, .16, g)
+  box(.9, .3, .78, mats.glass, -.1, .84, 0, .1, g)
+}
+function stp(x, z) {
+  box(4.6, .3, 3.4, mats.path, x, .3, z, .1)
+  cyl(1.0, 1.0, .8, mats.wall2, x - 1.1, .8, z, 48); cyl(.88, .88, .05, mats.water, x - 1.1, 1.22, z)
+  cyl(.8, .8, .8, mats.wall2, x + 1.2, .8, z - .5, 48); cyl(.68, .68, .05, mats.water, x + 1.2, 1.22, z - .5)
+  box(1.4, 1.2, 1.0, mats.lime, x + 1.3, 1.05, z + 1.0, .12)
+}
+function compost(x, z) { box(2.2, 1.1, 1.4, mats.soil, x, .75, z, .15); box(2.3, .15, 1.5, mats.leaf3, x, 1.35, z, .06) }
+function lights() {
+  scene.add(new THREE.HemisphereLight('#ffffff', '#b9cf8a', 1.35))
+  const s = new THREE.DirectionalLight('#fff4e2', 2.6); s.position.set(-30, 55, 38); s.castShadow = true
+  s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -.0004; s.shadow.normalBias = .02; s.shadow.radius = 6
+  const c = s.shadow.camera; c.left = -45; c.right = 45; c.top = 45; c.bottom = -45; c.near = 1; c.far = 160
+  scene.add(s)
+  const f = new THREE.DirectionalLight('#e7f2ff', .6); f.position.set(40, 20, -20); scene.add(f)
+}
+function plot(w, d) {
+  box(w + 1.2, 1.4, d + 1.2, mats.base, 0, -.7, 0, .6)
+  box(w, .3, d, mats.lawn, 0, .05, 0, .3)
+}
+lights()
+let cam
+if (mode === 'township') {
+  plot(40, 40)
+  // road loop
+  box(40, .32, 3.2, mats.road, 0, .07, 9, .1); box(3.2, .32, 40, mats.road, -9, .07, 0, .1)
+  for (let i = -18; i < 19; i += 3) { box(1.2, .34, .15, mats.dash, i, .08, 9); box(.15, .34, 1.2, mats.dash, -9, .08, i) }
+  
+  tower(-14.5, -14, 14, 6.4, 6.4, mats.terr)
+  tower(-1, -14.5, 11, 6.4, 6.4, mats.lime)
+  tower(12.5, -13.5, 16, 6.4, 6.4, mats.wall2)
+  tower(-14.5, 1.5, 10, 6.4, 6.4, mats.lime)
+  tower(13, 2.5, 12, 6.4, 6.4, mats.terr)
+  stp(-15, 16.2); compost(-15, 12.6)
+  ;[[-4, 4], [0, 4.5], [4.5, 4], [8, 4.5], [-4, -7], [9, -6.5], [17.5, 15], [17.5, 11.5], [-18, 7], [-3.5, 15], [1, 16.5], [6, 15], [10.5, 16.5], [14, 14], [18, -5], [-6, -19], [5.5, -19.5], [18, -19.5], [-18.5, -6]].forEach(([x, z], i) => tree(x, z, 1.05 + (i % 3) * .15))
+  car(-2, 8.2, mats.car1); car(5.5, 9.8, mats.car3, Math.PI); car(-9.8, -4, mats.car2, Math.PI / 2); car(14, 8.2, mats.car4)
+  cam = new THREE.OrthographicCamera(-33, 33, 27.5, -27.5, 1, 400)
+} else if (mode === 'tower') {
+  plot(13, 13)
+  tower(-.8, -.8, 14, 6.4, 6.4, mats.lime)
+  tree(4.4, 3.6, .9); tree(-4.6, 4.6, .8); tree(4.6, -4.4, .75)
+  car(1.5, 5.3, mats.car1)
+  cam = new THREE.OrthographicCamera(-14, 14, 15.5, -15.5, 1, 400)
+} else if (mode === 'houses') {
+  plot(18, 14)
+  const house = (x, z, m) => { box(4, 3, 3.6, mats.wall, x, 1.7, z, .2); const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, 3.2, 2, 4, 1), m); roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, .9); roof.position.set(x, 4.2, z); roof.castShadow = true; scene.add(roof); box(.9, 1.6, .1, mats.ink, x - .8, 1.0, z + 1.81); box(1.0, .9, .08, mats.glass, x + .8, 1.9, z + 1.81) }
+  house(-4.5, -1.5, mats.terr); house(1.5, -2.5, mats.ink); house(6.5, 1, mats.terr)
+  solarRow(1.5, 4.6, -2.8, 2)
+  tree(-7, 4, .8); tree(-1, 4.2, .7); tree(3, 4.5, .85)
+  cam = new THREE.OrthographicCamera(-14, 14, 12, -12, 1, 400)
+}
+cam.position.set(60, 52, 60); cam.lookAt(0, mode === 'township' ? 3 : 8.5, 0)
+r.render(scene, cam)
+window.done = true
+</script></body></html>

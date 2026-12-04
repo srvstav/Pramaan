@@ -81,12 +81,12 @@ export function scoreTownship(r: Record<Key, Reading>, keys: Key[], labFailed: b
   const parts = Object.fromEntries(keys.map(k => [k, measureScore(k, r[k].value)])) as Record<Key, number>
   const score = keys.reduce((s, k) => s + weights[k] * parts[k], 0)
   const caps: Cap[] = []
-  if (labFailed) caps.push({ grade: 'D', reason: 'Treated sewage water failed the pollution board lab test, which is a health risk to residents.' })
-  if (r.waste && !r.waste.na && r.waste.value !== null && r.waste.value < IND.waste.limits[3]) caps.push({ grade: 'C', reason: 'Less than 30% of wet waste is processed on site, which falls short of the duty in the Solid Waste Management Rules 2016.' })
+  if (labFailed) caps.push({ grade: 'D', reason: 'treated sewage water failed its pollution board lab test, which puts residents’ health at risk.' })
+  if (r.waste && !r.waste.na && r.waste.value !== null && r.waste.value < IND.waste.limits[3]) caps.push({ grade: 'C', reason: 'less than 30% of wet waste is composted on site, which falls short of the legal duty.' })
   const missing = keys.filter(k => r[k].value === null)
-  if (missing.length) caps.push({ grade: 'C', reason: `The grade stays provisional until every document is uploaded (${missing.map(k => IND[k].name.toLowerCase()).join(', ')}).` })
+  if (missing.length) caps.push({ grade: 'C', reason: `some records are still to come in (${missing.map(k => IND[k].name.toLowerCase()).join(', ')}).` })
   const weak = keys.filter(k => GRADES.indexOf(r[k].grade) >= 3 && r[k].value !== null)
-  if (weak.length) caps.push({ grade: 'B', reason: `An A needs every measure at C or better, and ${weak.map(k => IND[k].name.toLowerCase()).join(' and ')} ${weak.length === 1 ? 'is' : 'are'} below that.` })
+  if (weak.length) caps.push({ grade: 'B', reason: `an A needs every measure at C or better, and ${weak.map(k => IND[k].name.toLowerCase()).join(' and ')} ${weak.length === 1 ? 'is' : 'are'} below that.` })
   const averageGrade = gradeOfScore(score)
   let grade = averageGrade
   for (const c of caps) if (GRADES.indexOf(c.grade) > GRADES.indexOf(grade)) grade = c.grade

@@ -2,30 +2,31 @@
 
 :root {
   color-scheme: light;
-  /* Pistachio palette: #96CCA8 #C5EDC8 #D9EEDB #FFFEF1 #FFF9E6 #F9FCF7 */
-  --pista: #96cca8;
-  --pista-2: #c5edc8;
-  --mint: #d9eedb;
-  --ivory: #fffef1;
-  --cream: #fff9e6;
-  --paper: #f9fcf7;
+  /* Lime and black, after the reference Ayush chose (Pinterest, "Finance Service App" by MindInventory). */
+  --pista: #cdee6f;
+  --pista-2: #e3f6a6;
+  --mint: #eaf3cf;
+  --ivory: #fbfdf4;
+  --cream: #f7faee;
+  --paper: #edf5d6;
   --card: #ffffff;
-  --ink: #12301f;
-  --ink-2: #4a5f52;
-  --ink-3: #7b8c81;
-  --line: #e3ede1;
-  --line-2: #cbdcc8;
-  --lime: #c5edc8;
-  --lime-ink: #12301f;
-  --sun: #fff1bf;
-  --sky: #d9eedb;
-  --forest: #12301f;
-  --forest-2: #1d4430;
+  --ink: #121410;
+  --ink-2: #4c5146;
+  --ink-3: #868b7f;
+  --line: #e0e8cc;
+  --line-2: #cdd6bb;
+  --lime: #cdee6f;
+  --lime-ink: #121410;
+  --sun: #f3f9d9;
+  --sky: #eef5d9;
+  --forest: #121410;
+  --forest-2: #2a2e25;
+  --red: #c8432f;
   --gA: #1d8049; --gB: #5ea84a; --gC: #c99b00; --gD: #db7424; --gE: #c9382d;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   --r: 20px;
-  --sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Roboto, Arial, 'Tiro Devanagari Hindi', sans-serif;
+  --sans: 'SF Pro Rounded', 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Roboto, Arial, 'Tiro Devanagari Hindi', sans-serif;
   --mono: var(--sans);
   --deva: 'Tiro Devanagari Hindi', serif;
 }
@@ -60,10 +61,10 @@ img, svg { display: block; }
 .g-lg { width: 64px; height: 64px; border-radius: 18px; font-size: 38px; }
 .g-xl { width: 112px; height: 112px; border-radius: 28px; font-size: 72px; font-weight: 500; }
 /* Calm grade chips: green for A and B, neutral for C, red only for D and E. */
-.g-A { background: var(--ink); color: var(--pista-2); } .g-B { background: var(--mint); color: var(--ink); } .g-C { background: var(--cream); color: #6b5a12; box-shadow: inset 0 0 0 1px #eadfb8; } .g-D { background: #f6dcd3; color: #8a2a1f; } .g-E { background: #b03a2c; color: #fff; }
+.g-A { background: var(--ink); color: var(--lime); } .g-B { background: var(--lime); color: var(--ink); } .g-C { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); } .g-D { background: #fbe1da; color: #8a2a1f; } .g-E { background: var(--red); color: #fff; }
 .g-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 
-.tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--mint); color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.tag { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--mint); color: var(--ink-2); font-size: 13px; font-weight: 500; }
 .tag-warn { background: #f8e3dc; color: #8a2a1f; }
 .tag-ok { background: #dfeedd; color: #1d5a33; }
 .muted { color: var(--ink-2); }
@@ -85,6 +86,6 @@ button, a, label, nav, .chips, .tabs { -webkit-user-select: none; user-select: n
 .native .screen { padding-top: max(env(safe-area-inset-top), 40px); }
 .native .ra-hero-top { top: max(env(safe-area-inset-top), 34px); }
 .native .ra-hero { height: 324px; }
-.screen, .ra-home { animation: screen-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.screen, .ra-home { animation: screen-in 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .screen, .ra-home { animation: none; } }

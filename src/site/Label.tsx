@@ -4,9 +4,10 @@ import QRCode from 'qrcode'
 import { IND, KEYS, fmt, gradeQuarter, quarterLabel, quartersOf, worstOf } from '../lib/model'
 import { useTownship } from '../lib/store'
 import { explainGrade } from '../lib/report'
-import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
+import { G, Icon, Logo, Scale } from '../ui/bits'
 import { GradeHero } from '../ui/grading'
 import './label.css'
+import { Ind3D } from '../ui/three'
 
 export function publicUrl(id: string) {
   return `${location.origin}${location.pathname}#/t/${id}`
@@ -47,7 +48,7 @@ export default function Label() {
         <ul className="lbl-list">
           {shown.map(k => { const x = r.readings[k]; return (
             <li key={k}>
-              <span className="lbl-i"><IndIcon k={k} /></span>
+              <span className="lbl-i"><Ind3D k={k} /></span>
               <div className="lbl-name"><b>{IND[k].name}</b><span className="muted small">{x.value === null ? 'Document missing' : <><span className="mono">{fmt(x.value, 1)}</span> {IND[k].unit}</>}</span></div>
               <div className="lbl-scale"><Scale k={k} g={x.grade} /></div>
               <G g={x.grade} />

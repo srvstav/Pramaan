@@ -32,7 +32,7 @@ export interface IndicatorDef {
 
 export const IND: Record<Key, IndicatorDef> = {
   water: {
-    key: 'water', name: 'Water drawn', short: 'Water', unit: 'L per resident per day', lowerIsBetter: true,
+    key: 'water', name: 'Water drawn', short: 'Water', unit: 'litres per person a day', lowerIsBetter: true,
     limits: [110, 125, 135, 150],
     primary: 'Municipal water bill and tanker invoices',
     check: 'Payments for the same bills in the society bank statement',
@@ -305,7 +305,11 @@ export const LOSS_BASIS: Record<Key, string> = {
 export const quartersOf = (t: Township) => [...new Set(t.months.map(m => quarterOf(m.month)))].sort()
 
 // ---------- Money (estimates for a 1,000-home township on Indore municipal water; see the assumption register) ----------
-export const FEE_PER_HOME = 600
+/** Pramaan's fee: a small base for every home, plus a share of the savings an inspection proves.
+ *  Pramaan earns more only when it finds real waste, and families keep 80% of every rupee it finds. */
+export const FEE_BASE = 300
+export const FEE_SHARE = 0.2
+export const feeFor = (homes: number, provenRs: number) => homes * FEE_BASE + FEE_SHARE * provenRs
 export const BANK_FEE_PER_LOAN = 1200 // proposed price, still to be agreed with a partner bank
 export const SAVINGS_PER_HOME = 1150 // ₹7.3 lakh water + ₹3.1 lakh electricity + ₹1.05 lakh solar, per 1,000 homes
 

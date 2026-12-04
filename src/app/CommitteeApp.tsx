@@ -2,15 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import type { Key, MonthDocs, Township } from '../lib/model'
-import { FEE_PER_HOME, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
+import { IND, KEYS, TOLERANCE, feeFor, fmt, gradeFor, gradeQuarter, lakh, monthLabel, monthsOfQuarter, quarterLabel, quarterOf, quartersOf, rupees, worstOf } from '../lib/model'
 import { store, useTownship, useTownships } from '../lib/store'
-import { G, Icon, IndIcon, Scale } from '../ui/bits'
+import { G, Icon, Scale } from '../ui/bits'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
 import '../resident/report.css'
 import { publicUrl } from '../site/Label'
 import { explainGrade, latestMonth, reportUrl, whatsappLink, whatsappText } from '../lib/report'
 import { Sheet, DocForm, DOCS, docDone, docsFor } from './Docs'
 import './app.css'
+import { Ind3D } from '../ui/three'
 
 const CUR = 'pramaan.current'
 function useCurrent() {
@@ -41,10 +42,10 @@ export default function CommitteeApp() {
           <Route path="i/:key" element={<Detail t={t} />} />
         </Routes>
         <nav className="tabs">
-          <NavLink end to="/app"><Icon.home /><span>Home</span></NavLink>
-          <NavLink to="/app/bills"><Icon.bills /><span>Bills</span></NavLink>
-          <NavLink to="/app/faults"><Icon.tool /><span>Faults</span></NavLink>
-          <NavLink to="/app/share"><Icon.report /><span>Report</span></NavLink>
+          <NavLink end to="/app" aria-label="Home"><Icon.home /><span>Home</span></NavLink>
+          <NavLink to="/app/bills" aria-label="Bills"><Icon.bills /><span>Bills</span></NavLink>
+          <NavLink to="/app/faults" aria-label="Faults"><Icon.tool /><span>Faults</span></NavLink>
+          <NavLink to="/app/share" aria-label="Report"><Icon.report /><span>Report</span></NavLink>
         </nav>
       </div>
     </div>
@@ -94,12 +95,12 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
       ) : <div className="task task-done"><Icon.check /><b>All bills for {quarterLabel(open.quarter)} so far are uploaded.</b></div>}
 
       <GradeHero grade={pr.overall} score={pr.score.score} promised={promised}
-        caption={<>Last published grade · {quarterLabel(pq)}</>}
+        caption={<>Published grade · {quarterLabel(pq)}</>}
+        money={<MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />}
         why={explainGrade(pr) + (after !== null && fixGain > 0 ? ` Fixing its open faults would bring ${IND[weak].name.toLowerCase()} to about ${fmt(after, 0)}, which is grade ${gradeFor(weak, after)}.` : '')} />
       <div className="hc-now cm-now"><span>{quarterLabel(open.quarter)} so far, {cur.monthsIn} of 3 months</span><G g={cur.overall} /></div>
-      <MoneyLine lost={pr.loss.total} homes={t.homes} uncounted={pr.loss.uncounted} periodWord="quarter" />
 
-      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span className="small muted">Swipe the cards</span></div>
+      <div className="sec-row"><h2 className="sec">Measures for {quarterLabel(pq)}</h2><span /></div>
       <CardStack label="Measures" active={i} onActive={setI}
         items={keys.map(k => ({ id: k, tab: <MeasureTab k={k} g={pr.readings[k].grade} />,
           node: <MeasureCard r={pr} k={k} prev={prevQ ? prevQ.readings[k].value : null} periodWord="quarter" onEvidence={() => nav(`/app/i/${k}`)} /> }))} />
@@ -107,7 +108,7 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
       {openFaults.length > 0 && (
         <Link to="/app/faults" className="money">
           <span className="mono money-n">{lakh(openFaults.reduce((s, f) => s + f.rupeesPerYear, 0))}</span>
-          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee is {lakh(t.homes * FEE_PER_HOME)} a year.</span>
+          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee comes to {lakh(feeFor(t.homes, openFaults.reduce((s, f) => s + f.rupeesPerYear, 0)))} a year: ₹300 a home plus 20% of these savings.</span>
         </Link>
       )}
     </main>
@@ -136,10 +137,10 @@ function Bills({ t }: { t: Township }) {
       <ul className="docs">
         {list.map(d => { const ok = docDone(rec, d.key); const chk = ok ? d.check(rec!) : null; return (
           <li key={d.key}><button onClick={() => setEdit(d.key)}>
-            <span className="li-i"><IndIcon k={d.ind} /></span>
+            <span className="li-i"><Ind3D k={d.ind} /></span>
             <span className="li-t"><b>{d.title}</b><span>{ok ? d.summary(rec!) : d.needs}</span>
               {chk && <span className={`tag ${chk.ok ? 'tag-ok' : 'tag-warn'}`}>{chk.text}</span>}</span>
-            {ok ? <span className="done"><Icon.check /></span> : <span className="btn btn-lime btn-sm">Upload</span>}
+            {ok ? <span className={`done ${chk && !chk.ok ? 'warn' : ''}`} aria-label={chk && !chk.ok ? 'Uploaded, needs attention' : 'Uploaded and matched'}>{chk && !chk.ok ? '!' : <Icon.check />}</span> : <span className="btn btn-lime btn-sm">Upload</span>}
           </button></li>) })}
       </ul>
       <Sheet open={edit !== null} onClose={() => setEdit(null)} title={edit ? `${DOCS.find(d => d.key === edit)!.title}, ${monthLabel(m)}` : ''}>
@@ -160,7 +161,7 @@ function Faults({ t }: { t: Township }) {
         <ul className="faults">
           {t.faults.map(f => { const months = Math.max(1, Math.round((f.repairRs / f.rupeesPerYear) * 12)); return (
             <li key={f.id} className={f.fixed ? 'fixed' : ''}>
-              <div className="f-head"><span className="li-i"><IndIcon k={f.key} /></span><b>{f.title}</b></div>
+              <div className="f-head"><span className="li-i"><Ind3D k={f.key} /></span><b>{f.title}</b></div>
               <p>{f.found}</p>
               <p><b className="f-fix">Fix:</b> {f.fix}</p>
               <dl className="f-nums">

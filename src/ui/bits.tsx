@@ -46,6 +46,7 @@ export const Icon = {
   check: () => <svg width="16" height="16" viewBox="0 0 24 24" {...P} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>,
   flag: () => <svg width="16" height="16" viewBox="0 0 24 24" {...P} strokeWidth={2}><path d="M5 21V4h11l-2 4 2 4H5" /></svg>,
   search: () => <svg width="20" height="20" viewBox="0 0 24 24" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
+  book: () => <svg width="22" height="22" viewBox="0 0 24 24" {...P}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M9 8h7M9 11.5h5" /></svg>,
   share: () => <svg width="20" height="20" viewBox="0 0 24 24" {...P}><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6" /></svg>,
 }
 export const IndIcon = ({ k }: { k: Key }) => Icon[k]()

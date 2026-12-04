@@ -2,12 +2,12 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
-import { IND, TOLERANCE, fmt, gradeMonth, monthLabel, rupees } from '../lib/model'
+import { IND, TOLERANCE, fmt, gradeMonth, monthLabel } from '../lib/model'
 import { useTownship } from '../lib/store'
 import { DOC_OF, doubtId, getDoubt, latestCompleteMonth, monthReport, prevMonth, sentOn, toggleDoubt } from '../lib/report'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
 import { DOCS } from '../app/Docs'
-import { Icon, IndIcon, Logo } from '../ui/bits'
+import { Icon, Logo } from '../ui/bits'
 import { tap } from '../native'
 import '../app/app.css'
 import './report.css'
@@ -36,7 +36,7 @@ export default function Report() {
   )
 }
 
-export function Body({ t, m, top }: { t: Township; m: string; top?: ReactNode }) {
+export function Body({ t, m, action }: { t: Township; m: string; action?: ReactNode }) {
   const x = monthReport(t, m)
   const r = gradeMonth(t, m)
   const prev = gradeMonth(t, prevMonth(m))
@@ -46,35 +46,15 @@ export function Body({ t, m, top }: { t: Township; m: string; top?: ReactNode })
   const uploaded = x.keys.length - x.missing.length
   return (
     <>
-      <GradeHero grade={x.overall} score={x.score.score} why={x.why}
-        caption={<>{monthLabel(m)} report · sent to all {t.homes.toLocaleString('en-IN')} homes on {sentOn(m)}</>} />
-      <MoneyLine lost={x.lostMonth} homes={t.homes} uncounted={x.loss.uncounted} periodWord="month" />
-      {top}
+      <GradeHero grade={x.overall} score={x.score.score} why={x.why} action={action}
+        caption={<>{monthLabel(m)} · sent {sentOn(m)}</>}
+        money={<MoneyLine lost={x.lostMonth} homes={t.homes} uncounted={x.loss.uncounted} periodWord="month" />} />
 
-      <div className="sec-row"><h2 className="sec">Your {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} documents in</span></div>
+      <div className="sec-row"><h2 className="sec">Your {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} records in</span></div>
       <CardStack label="Measures" active={i} onActive={v => { setI(v); setEv(false) }}
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />
-      {ev && <section className="ev-panel" key={k}><h3>Behind {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
-      {x.score.caps.length > 0 && <p className="rp-cap small"><Icon.flag />{x.score.caps[0].reason}</p>}
-
-      {t.faults.length > 0 && <>
-        <h2 className="sec">Faults being fixed</h2>
-        <ul className="list rp-faults">
-          {t.faults.map(f => (
-            <li key={f.id}>
-              <span className="li-i"><IndIcon k={f.key} /></span>
-              <span className="li-t"><b>{f.title}</b><span>{f.fix}</span>
-                <span className={`tag ${f.fixed ? 'tag-ok' : ''}`}>{f.fixed ? 'Fixed' : f.rupeesPerYear ? `Open · fixing it saves each home about ${rupees(f.rupeesPerYear / 12 / t.homes)} a month` : 'Open · a legal duty, no money saved'}</span></span>
-            </li>
-          ))}
-        </ul>
-      </>}
-
-      <section className="rp-how">
-        <h2 className="sec">How these numbers are made</h2>
-        <p className="muted">Each number comes from a bill or log the township already keeps. A second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When the two differ by more than {TOLERANCE * 100}%, the worse figure is used and an inspector visits. The overall grade is a weighted score, and serious failures, such as treated water failing its lab test, hold the grade down. The money figure compares this month’s bills with what an A-grade township of the same size would pay, so it changes every month. Pramaan sends this same report to every home at the same time, and every change is logged and sent again.</p>
-      </section>
+      {ev && <section className="ev-panel" key={k}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
     </>
   )
 }
@@ -96,7 +76,6 @@ function Evidence({ t, m, k }: { t: Township; m: string; k: Key }) {
       ) : <p className="rp-wait small">Waiting for: {doc.needs.toLowerCase()}. Until it is uploaded, this measure scores E.</p>}
       {r.gap !== null && <p className={`tag ${r.flagged ? 'tag-warn' : 'tag-ok'}`}>{fmt(r.gap * 100, 1)}% apart, limit {TOLERANCE * 100}%</p>}
       <p className="small">{r.note}</p>
-      <p className="small muted">{IND[k].why}</p>
       <button className={`btn btn-sm ${d.mine ? 'btn-ink' : 'btn-line'} rp-doubt`} onClick={() => { tap(); setD(toggleDoubt(did)) }}>
         <Icon.doubt />{d.mine ? 'You doubt this number' : 'I doubt this'}
       </button>
