@@ -122,3 +122,4 @@
 .stk-card[data-pos="2"] { background: var(--lime); border-color: var(--lime); }
 .stk-card:not(.is-top) > * { visibility: hidden; }
 .stk-deck { padding-bottom: 26px; }
+.stk { position: relative; z-index: 0; isolation: isolate; }

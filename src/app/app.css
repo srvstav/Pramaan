@@ -60,7 +60,7 @@
 .progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .progress span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 300ms var(--ease); }
 
-.tabs { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 14px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 28px)); display: flex; justify-content: space-between; gap: 4px; padding: 7px; border-radius: 999px; z-index: 5;
+.tabs { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 14px); left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 28px)); display: flex; justify-content: space-between; gap: 4px; padding: 7px; border-radius: 999px; z-index: 30;
   background: rgba(18, 20, 16, .92); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 18px 40px -16px rgba(18, 20, 16, .6), inset 0 1px 0 rgba(255, 255, 255, .08); }
 @media (min-width: 560px) { .tabs { bottom: 40px; } }
 .tabs a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 0 4px; border-radius: 999px; text-decoration: none; color: #b7bdab; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: background-color 240ms var(--ease), color 240ms var(--ease); }
@@ -105,7 +105,7 @@
 .bars i { align-self: end; min-height: 6px; width: 100%; max-width: 44px; border-radius: 8px 8px 3px 3px; }
 
 /* Sheet */
-.sheet-wrap { position: fixed; inset: 0; z-index: 20; pointer-events: none; visibility: hidden; transition: visibility 0s linear 280ms; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 60; pointer-events: none; visibility: hidden; transition: visibility 0s linear 280ms; }
 .sheet-wrap.open { visibility: visible; transition: none; }
 .sheet-wrap.open { pointer-events: auto; }
 .sheet-scrim { position: absolute; inset: 0; background: rgba(20, 48, 31, .32); opacity: 0; transition: opacity 240ms var(--ease); }
