@@ -29,7 +29,7 @@ export const FACTORS: Record<Key, { money: number; health: number; env: number; 
   water: { money: 7.3 / 11.45, health: 0.6, env: 0.9, why: 'The largest bill families pay, and Indore draws on stressed groundwater and the distant Narmada supply.' },
   reuse: { money: 0, health: 1.0, env: 0.8, why: 'Poorly treated sewage used for flushing and gardens is a direct health risk, and good reuse cuts fresh water drawn.' },
   energy: { money: 3.1 / 11.45, health: 0.2, env: 0.6, why: 'The second largest bill, and every unit adds 0.727 kg of CO₂ on the Indian grid.' },
-  solar: { money: 1.05 / 11.45, health: 0.1, env: 0.5, why: 'A smaller bill saving, but panels residents paid for should give their rated output.' },
+  solar: { money: 1.05 / 11.45, health: 0.1, env: 0.5, why: 'Lost solar output already raises the common-area electricity bill, which the power measure counts, so this measure mainly shows whether the panels are the cause.' },
   waste: { money: 0, health: 0.8, env: 0.5, why: 'A legal duty for large townships, and rotting waste brings flies, rats and methane.' },
 }
 const raw = (k: Key) => 0.4 * FACTORS[k].money + 0.3 * FACTORS[k].health + 0.3 * FACTORS[k].env

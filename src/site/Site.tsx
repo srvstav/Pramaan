@@ -270,7 +270,7 @@ function Flow() {
     { n: '01', h: 'Bills are uploaded', p: 'The facility manager uploads the month’s bills, reports and the bank statement. The app reads each figure from the file.' },
     { n: '02', h: 'Each figure is matched', p: 'Every bill is matched with its bank payment, the sewage plant report with the lab test, and the inverter with the generation meter.' },
     { n: '03', h: 'Patterns are checked', p: 'The fault finder compares this month with the township’s own history and with linked measures, such as water drawn against sewage inflow.' },
-    { n: '04', h: 'Every home gets the report', p: 'Every family receives the same report at the same moment. Any resident can open the evidence or ask for an inspection.' },
+    { n: '04', h: 'Every home gets the report', p: 'Every family receives the same report at the same moment. Any resident can open the evidence behind a number or question it.' },
   ]
   return (
     <section className="flow" id="how">
@@ -331,7 +331,7 @@ function Report() {
           <ul className="wa-points">
             <li data-r><b>Directly to families.</b> Pramaan sends the report itself, in the app and on WhatsApp, so every home reads the same figures.</li>
             <li data-r><b>Evidence behind every number.</b> Tap a measure to see the bill it came from and the second record that confirms it.</li>
-            <li data-r><b>“I doubt this.”</b> When five residents doubt the same number, an inspector is sent to check it.</li>
+            <li data-r><b>“I doubt this.”</b> Pramaan rechecks a questioned number against its original bill, and an inspector visits if the question stays open.</li>
             <li data-r><b>Every change is logged.</b> A corrected figure is sent again to every home with the reason.</li>
           </ul>
           <Link to={`/r/${t.id}`} className="btn btn-ink btn-lg">Open the sample report<Icon.chev /></Link>

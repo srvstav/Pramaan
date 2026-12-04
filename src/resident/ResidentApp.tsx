@@ -174,7 +174,7 @@ function About() {
         <li><b>The township uploads its bills.</b><span>Every month the facility manager uploads the water, electricity and waste bills, the sewage plant report and the solar readings.</span></li>
         <li><b>Each figure is checked against a second record.</b><span>Bills are matched with payments in the society bank statement. Sewage plant figures are matched with the pollution board lab test, and solar figures with the generation meter.</span></li>
         <li><b>Each measure gets a grade from A to E.</b><span>The overall grade is a weighted score. Water drawn and water reused count most, because they affect families’ money and health the most. Serious failures hold the grade down: treated water that fails its lab test keeps a township at D, and an A needs every measure at C or better. A document that is still to be uploaded scores zero.</span></li>
-        <li><b>Every home receives the same report.</b><span>Pramaan sends it directly to all homes at once, in this app and on WhatsApp. Tap any number to see where it came from, and tap “I doubt this” to ask for an inspection.</span></li>
+        <li><b>Every home receives the same report.</b><span>Pramaan sends it directly to all homes at once, in this app and on WhatsApp. Tap any number to see where it came from, and tap “I doubt this” to have Pramaan recheck it against the bill. An inspector visits if the question stays open.</span></li>
       </ol>
       <h2 className="sec">The grade limits</h2>
       <ul className="list ra-limits">

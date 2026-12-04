@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
 import { IND, TOLERANCE, fmt, gradeMonth, monthLabel, rupees } from '../lib/model'
 import { useTownship } from '../lib/store'
-import { DOC_OF, DOUBTS_FOR_INSPECTION, doubtId, getDoubt, latestCompleteMonth, lineFor, monthReport, prevMonth, roundRs, sentOn, toggleDoubt } from '../lib/report'
+import { DOC_OF, doubtId, getDoubt, latestCompleteMonth, lineFor, monthReport, prevMonth, roundRs, sentOn, toggleDoubt } from '../lib/report'
 import { DOCS } from '../app/Docs'
 import { G, Icon, IndIcon, Logo, Scale } from '../ui/bits'
 import { tap } from '../native'
@@ -139,7 +139,7 @@ function Evidence({ t, m, k }: { t: Township; m: string; k: Key }) {
       <button className={`btn btn-sm ${d.mine ? 'btn-ink' : 'btn-line'} rp-doubt`} onClick={() => { tap(); setD(toggleDoubt(did)) }}>
         <Icon.doubt />{d.mine ? 'You doubt this number' : 'I doubt this'}
       </button>
-      {d.n > 0 && <p className="small muted">{d.n} {d.n === 1 ? 'resident doubts' : 'residents doubt'} this number. At {DOUBTS_FOR_INSPECTION}, Pramaan sends an inspector{d.n >= DOUBTS_FOR_INSPECTION ? ', and one is now scheduled' : ''}.</p>}
+      {d.mine && <p className="small muted">Pramaan rechecks this number against its original bill and answers here. If the question stays open, an inspector visits.</p>}
     </div>
   )
 }
