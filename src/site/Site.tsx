@@ -122,7 +122,7 @@ function Hero() {
       </div>
 
       <div className="stage wrap" ref={stage} data-r>
-        <Phone t={t} />
+        <Link to="/home" className="phone-link" aria-label="Open the resident app"><Phone t={t} /></Link>
         <Fan t={t} />
         <Sparkle className="hero-spark" size={34} />
       </div>
@@ -342,7 +342,7 @@ function Report() {
           </ul>
           <Link to={`/r/${t.id}`} className="btn btn-ink btn-lg">Open the sample report<Icon.chev /></Link>
         </div>
-        <div className="chat" data-r aria-label="A sample WhatsApp report">
+        <Link to={`/r/${t.id}`} className="chat" data-r aria-label="Open the sample report">
           <div className="chat-top"><span className="chat-av"><Logo /></span><div><b>Pramaan</b><small>Verified report</small></div></div>
           <div className="chat-body">
             <div className="bubble">
@@ -352,7 +352,7 @@ function Report() {
             <div className="bubble me">Why is solar a {x.readings.solar.grade} this month?<span className="bubble-t">9:04 am</span></div>
             <div className="bubble">Panels gave {fmt(x.readings.solar.value, 0)}% of the output expected for Indore in {MONTH_LONG[+m.slice(5) - 1]}. The inspection found dust and inverter 2 tripping daily, and the repair is scheduled.<span className="bubble-t">9:04 am</span></div>
           </div>
-        </div>
+        </Link>
       </div>
     </section>
   )
@@ -390,6 +390,8 @@ function Calculator() {
 }
 
 function Who() {
+  const to = ['/home', '/app', '#lookup', '#an-ladder']
+  const cta = ['Open the resident app', 'Open the committee app', 'Look up a township', 'See the savings chain']
   const items: [PicName, string, string, string][] = [
     ['houses', 'Residents', `${rupees(SAVINGS_PER_HOME - feeFor(1, SAVINGS_PER_HOME))} a year back per home`, 'They keep 80% of every rupee Pramaan proves.'],
     ['clipboard', 'Committees', 'What to fix first', 'Each fault with its yearly cost and repair price.'],
@@ -400,7 +402,8 @@ function Who() {
     <section className="who wrap" id="who">
       <h2 className="h2" data-r>Who pays, and what they get.</h2>
       <p className="lead" data-r>Residents pay {rupees(FEE_BASE)} a home a year plus {FEE_SHARE * 100}% of proven savings. Pramaan earns more only when it finds real waste.</p>
-      <div className="who-grid">{items.map(([n, tag, h, p], i) => <article key={tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><Pic n={n} size={72} /><span className="tag">{tag}</span><h3>{h}</h3><p>{p}</p></article>)}</div>
+      <div className="who-grid">{items.map(([n, tag, h, p], i) => { const body = <><Pic n={n} size={72} /><span className="tag">{tag}</span><h3>{h}</h3><p>{p}</p><span className="who-go">{cta[i]}<Icon.chev /></span></>
+        return to[i].startsWith('#') ? <a key={tag} href={to[i]} className="who-card" data-r style={{ transitionDelay: `${i * 70}ms` }}>{body}</a> : <Link key={tag} to={to[i]} className="who-card" data-r style={{ transitionDelay: `${i * 70}ms` }}>{body}</Link> })}</div>
     </section>
   )
 }

@@ -55,7 +55,7 @@ export function Body({ t, m, action }: { t: Township; m: string; action?: ReactN
       <CardStack label="Measures" active={i} onActive={v => { setI(v); setEv(false) }}
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />
-      {ev && <section className="ev-panel" key={k}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
+      {ev && <section className="ev-panel" key={k} ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><h3>The bill behind {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
     </>
   )
 }
