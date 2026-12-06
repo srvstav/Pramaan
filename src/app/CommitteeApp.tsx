@@ -108,7 +108,7 @@ function Home({ t, pick }: { t: Township; pick: (id: string) => void }) {
       {openFaults.length > 0 && (
         <Link to="/app/faults" className="money">
           <span className="mono money-n">{lakh(openFaults.reduce((s, f) => s + f.rupeesPerYear, 0))}</span>
-          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee comes to {lakh(feeFor(t.homes, openFaults.reduce((s, f) => s + f.rupeesPerYear, 0)))} a year: ₹300 a home plus 20% of these savings.</span>
+          <span>a year is saved by fixing the {openFaults.length} open {openFaults.length === 1 ? 'fault' : 'faults'} the inspection confirmed. Repairs cost {lakh(openFaults.reduce((s, f) => s + f.repairRs, 0))} once, and Pramaan's fee comes to {lakh(feeFor(t.homes))} a year: ₹600 a home.</span>
         </Link>
       )}
     </main>

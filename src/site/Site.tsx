@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
-import { FEE_BASE, FEE_SHARE, feeFor, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
+import { FEE_PER_HOME, feeFor, GRADES, IND, KEYS, MONTH, SAVINGS_PER_HOME, SOLAR_MONTHLY, fmt, gradeQuarter, lakh, monthLabel, quarterLabel, quartersOf, rupees } from '../lib/model'
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, monthReport, roundRs, whatsappText } from '../lib/report'
 import { G, Icon, Logo } from '../ui/bits'
@@ -363,7 +363,7 @@ function Report() {
 function Calculator() {
   const ref = useTownships()[0]
   const [homes, setHomes] = useState(1000)
-  const save = homes * SAVINGS_PER_HOME, fee = feeFor(homes, save), net = save - fee
+  const save = homes * SAVINGS_PER_HOME, fee = feeFor(homes), net = save - fee
   const pct = ((homes - 200) / (3000 - 200)) * 100
   return (
     <section className="calc wrap" id="money">
@@ -381,7 +381,7 @@ function Calculator() {
           <p className="big-sub">a year stays with residents after Pramaan’s fee, about {rupees(net / homes)} for each home.</p>
           <dl className="ledger">
             <div><dt>Water, electricity and solar saved</dt><dd className="num">{lakh(save)}</dd></div>
-            <div><dt>Pramaan fee: {rupees(FEE_BASE)} a home + {FEE_SHARE * 100}% of savings</dt><dd className="num">−{lakh(fee)}</dd></div>
+            <div><dt>Pramaan fee: {rupees(FEE_PER_HOME)} a home</dt><dd className="num">−{lakh(fee)}</dd></div>
           </dl>
         </div>
       </div>
@@ -391,7 +391,7 @@ function Calculator() {
 
 function Who() {
   const items: [PicName, string, string, string][] = [
-    ['houses', 'Residents', `${rupees(SAVINGS_PER_HOME - feeFor(1, SAVINGS_PER_HOME))} a year back per home`, 'They keep 80% of every rupee Pramaan proves.'],
+    ['houses', 'Residents', `${rupees(SAVINGS_PER_HOME - feeFor(1))} a year back per home`, 'What stays after the fee, from an estimated ₹1,150 saved per home.'],
     ['clipboard', 'Committees', 'What to fix first', 'Each fault with its yearly cost and repair price.'],
     ['key', 'Home buyers', 'A measured grade', 'Next to the grade the builder promised.'],
     ['bank', 'Banks', 'Proof for green loans', `RBI asks for independent checks. We propose ${rupees(1200)} per loan a year.`],
@@ -399,7 +399,7 @@ function Who() {
   return (
     <section className="who wrap" id="who">
       <h2 className="h2" data-r>Who pays, and what they get.</h2>
-      <p className="lead" data-r>Residents pay {rupees(FEE_BASE)} a home a year plus {FEE_SHARE * 100}% of proven savings. Pramaan earns more only when it finds real waste.</p>
+      <p className="lead" data-r>Residents pay a flat {rupees(FEE_PER_HOME)} a home a year.</p>
       <div className="who-grid">{items.map(([n, tag, h, p], i) => <article key={tag} data-r style={{ transitionDelay: `${i * 70}ms` }}><Pic n={n} size={72} /><span className="tag">{tag}</span><h3>{h}</h3><p>{p}</p></article>)}</div>
     </section>
   )
