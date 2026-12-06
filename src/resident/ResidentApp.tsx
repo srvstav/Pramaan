@@ -15,6 +15,7 @@ import './resident.css'
 import { Ind3D, Pic } from '../ui/three'
 import type { PicName } from '../ui/three'
 import { Back } from '../ui/back'
+import { GREEN } from '../lib/green'
 
 const HOME = 'pramaan.home'
 function useHome() {
@@ -111,7 +112,7 @@ function About() {
   const steps: [PicName, string, string][] = [
     ['receipt', 'The society uploads its records', 'Each month the society manager uploads the water, electricity and waste bills, the sewage plant report and the bank statement.'],
     ['search', 'Each record is checked', 'Each bill is matched with its payment in the bank statement. Reused water is matched with the lab test, and solar with the generation meter.'],
-    ['chart', 'The township is graded', 'Each of the five measures gets a grade from A to E, and the five combine into one overall grade.'],
+    ['chart', 'The township is graded', 'Each of the five measures from the bills gets a grade from A to E, and the five combine into one overall grade. Green cover is read from satellite images once a year and graded on its own.'],
     ['chat', 'Every home receives the report', 'Every home receives the same report on the same day, in this app and on WhatsApp.'],
   ]
   return (
@@ -145,6 +146,15 @@ function Learn() {
               <div><dt>How the money is counted</dt><dd>{LOSS_BASIS[k]}</dd></div>
             </dl>
           </details></li>))}
+        <li><details>
+          <summary className="lm-h"><span className="mc-i"><Pic n="green" /></span><span><b>{GREEN.name}</b><small>Measured as the change in green share of the land, a year apart. Graded on its own, outside the overall score.</small></span><Icon.chev /></summary>
+          <dl>
+            <div><dt>Source record</dt><dd>{GREEN.primary}</dd></div>
+            <div><dt>Checked against</dt><dd>{GREEN.check}</dd></div>
+            <div><dt>Grade limits</dt><dd className="mono">A ≥0 · B ≥−2 · C ≥−5 · D ≥−10 points</dd></div>
+            <div><dt>How the money is counted</dt><dd>Green cover saves no money directly, so it adds nothing to the extra spending figure. It matters for cooling and rainwater.</dd></div>
+          </dl>
+        </details></li>
       </ul>
 
       <h2 className="sec">Rates and assumptions</h2>

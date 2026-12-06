@@ -1,6 +1,7 @@
 // The monthly resident report. Pramaan sends the same report to every home, in the app and on WhatsApp.
 import { Capacitor } from '@capacitor/core'
 import type { Key, QuarterResult, Township } from './model'
+import { greenChange, greenGrade, greenOf } from './green'
 import { IND, KEYS, fmt, gradeMonth, monthLabel, rupees } from './model'
 
 /** The document behind each measure, as stored in a month's record. */
@@ -90,6 +91,8 @@ export function whatsappText(t: Township, month: string) {
     '',
     `Overall grade: ${x.overall}`,
   ]
+  const g = greenOf(t.id)
+  if (g) { const c = greenChange(g); lines.splice(lines.length - 2, 0, `Green cover: ${fmt(g.after.coverPct, 1)}% of the land, ${c >= 0 ? 'up' : 'down'} ${fmt(Math.abs(c), 1)} points in a year (${greenGrade(c)}), graded on its own`) }
   lines.push(lossSentence(t, x.lostMonth, x.loss.uncounted))
   if (x.missing.length) lines.push(`${x.missing.length} ${x.missing.length === 1 ? 'document is' : 'documents are'} still to be uploaded.`)
   lines.push('', Capacitor.isNativePlatform()

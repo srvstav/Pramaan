@@ -13,6 +13,8 @@ import { G } from '../ui/bits'
 import './analytics.css'
 import { Ind3D, Pic } from '../ui/three'
 import type { PicName } from '../ui/three'
+import { GREEN, greenChange, greenGrade, greenOf } from '../lib/green'
+import { GreenLegend, GreenMaps, greenSentence } from '../ui/green'
 
 const W = weightsFor(KEYS)
 const MONEY_KEYS: Key[] = ['water', 'energy', 'solar']
@@ -73,10 +75,10 @@ export default function Analytics() {
   return (
     <section className="an wrap" id="analytics">
       <h2 className="h2" data-r>Analytics for each township</h2>
-      <p className="lead" data-r>This view shows every figure behind a township’s grade: the monthly score, the extra money spent, each reading and the faults found. Select a township to see its figures. All three townships are sample data.</p>
+      <p className="lead" data-r>This view shows every figure behind a township’s grade: the monthly score, the extra money spent, each reading and the faults found. Select a township to see its figures. All four townships are sample data.</p>
 
       <nav className="an-jump" aria-label="Analytics sections">
-        {[['an-trend', 'Grade and money'], ['an-saving', 'Repair saving'], ['an-read', 'Every reading'], ['an-faults', 'Faults'], ['an-ladder', 'Savings and fee'], ['an-compare', 'Compare'], ['an-model', 'Grading model'], ['sources', 'Sources']].map(([h, l]) => <a key={h} href={'#' + h}>{l}</a>)}
+        {[['an-trend', 'Grade and money'], ['an-saving', 'Repair saving'], ['an-read', 'Every reading'], ['an-faults', 'Faults'], ['an-green', 'Green cover'], ['an-ladder', 'Savings and fee'], ['an-compare', 'Compare'], ['an-model', 'Grading model'], ['sources', 'Sources']].map(([h, l]) => <a key={h} href={'#' + h}>{l}</a>)}
       </nav>
 
       <div className="an-pick" role="tablist" aria-label="Township">
@@ -117,12 +119,33 @@ export default function Analytics() {
         {waiting.length > 0 && <p className="an-wait"><b>Records not yet uploaded.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 || waitName(waiting[0]).endsWith('records') ? 'are' : 'is'} still to come. A missing record is not a fault, but the month’s grade remains provisional until the record is uploaded.</p>}
       </figure>
 
+      <Green t={t} />
       <BeforeAfter t={t} />
       <Ladder t={t} gap={gap} />
       <Compare all={all} onPick={pick} />
       <Model />
       <Sources />
     </section>
+  )
+}
+
+/** Green cover from two satellite images a year apart, graded on the change. */
+function Green({ t }: { t: Township }) {
+  const g = greenOf(t.id)
+  if (!g) return null
+  const c = greenChange(g)
+  return (
+    <figure className="an-card an-wide" id="an-green">
+      <figcaption><b>Green cover</b><span>Green cover is read from two cloud-free Sentinel-2 satellite images of the township taken in the same season a year apart. A 10 m square counts as green when its vegetation index (NDVI) is 0.4 or more. The grade follows the change: A if the cover held or grew, B for a fall of up to 2 points, C up to 5, D up to 10 and E beyond. It is graded on its own and will join the weighted score after a year of readings has been checked on site.</span></figcaption>
+      <GreenMaps id={t.id} g={g} />
+      <GreenLegend />
+      <div className="gc-nums">
+        <div className="kpi"><span>Green cover now</span><b className="num">{fmt(g.after.coverPct, 1)}%</b><small>of {fmt(g.areaHa, 1)} hectares inside the boundary</small></div>
+        <div className="kpi"><span>Change in a year</span><b className="num">{c > 0 ? '+' : ''}{fmt(c, 1)} points</b><small>{greenSentence(t.name, g)}</small></div>
+        <div className="kpi"><span>Grade</span><b className="num">{greenGrade(c)}</b><small>Graded on the change, separately from the overall grade.</small></div>
+      </div>
+      <p className="gc-note">The maps are drawn from the sample readings to show how the result is presented. They are not real satellite images.</p>
+    </figure>
   )
 }
 
@@ -305,9 +328,9 @@ function Compare({ all, onPick }: { all: Township[]; onPick: (id: string) => voi
     <figure className="an-card an-wide" id="an-compare">
       <figcaption><b>The sample townships compared</b><span>Each row shows a township’s latest month for which every record is uploaded. Select a row to open that township above.</span></figcaption>
       <div className="scroll"><table className="an-t">
-        <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Extra spending a year</th><th className="r">Per home</th><th>Measure that lowers the grade most</th></tr></thead>
+        <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Extra spending a year</th><th className="r">Per home</th><th>Measure that lowers the grade most</th><th className="r">Green cover</th></tr></thead>
         <tbody>{rows.map(({ t, r, worst }) => (
-          <tr key={t.id} className="an-row" tabIndex={0} onClick={() => onPick(t.id)} onKeyDown={e => e.key === 'Enter' && onPick(t.id)}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{money(yearGap(t))}</td><td className="r num">{rupees(yearGap(t) / t.homes)}</td><td>{IND[worst].name}</td></tr>))}
+          <tr key={t.id} className="an-row" tabIndex={0} onClick={() => onPick(t.id)} onKeyDown={e => e.key === 'Enter' && onPick(t.id)}><td><b>{t.name}</b></td><td className="r num">{t.homes.toLocaleString('en-IN')}</td><td>{monthLabel(r.quarter)}</td><td className="r num">{Math.round(r.score.score)}</td><td className="r"><G g={r.overall} /></td><td className="r num">{money(yearGap(t))}</td><td className="r num">{rupees(yearGap(t) / t.homes)}</td><td>{IND[worst].name}</td><td className="r">{greenOf(t.id) ? <G g={greenGrade(greenChange(greenOf(t.id)!))} /> : '–'}</td></tr>))}
         </tbody>
       </table></div>
     </figure>
@@ -342,6 +365,7 @@ function Sources() {
         <thead><tr><th>What</th><th>Value</th><th>Source</th></tr></thead>
         <tbody>{ASSUMPTIONS.map(a => <tr key={a.k}><td><b>{a.k}</b></td><td className="num nowrap">{a.v}</td><td>{a.src}</td></tr>)}
           {KEYS.map(k => <tr key={k}><td><b>{IND[k].name}</b></td><td>{IND[k].primary}</td><td>Checked against {IND[k].check.charAt(0).toLowerCase() + IND[k].check.slice(1)}.</td></tr>)}
+          <tr><td><b>{GREEN.name}</b></td><td>{GREEN.primary}</td><td>Checked against {GREEN.check.charAt(0).toLowerCase() + GREEN.check.slice(1)}. Images are free from the European Space Agency’s Copernicus programme.</td></tr>
         </tbody>
       </table></div>
     </figure>
