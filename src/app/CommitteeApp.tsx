@@ -165,7 +165,7 @@ function Faults({ t }: { t: Township }) {
               <p>{f.found}</p>
               <p><b className="f-fix">Fix:</b> {f.fix}</p>
               <dl className="f-nums">
-                <div><dt>Lost each year</dt><dd className="mono">{rupees(f.rupeesPerYear)}</dd></div>
+                <div><dt>Cost each year</dt><dd className="mono">{rupees(f.rupeesPerYear)}</dd></div>
                 <div><dt>Repair cost</dt><dd className="mono">{rupees(f.repairRs)}</dd></div>
                 <div><dt>Pays back in</dt><dd className="mono">{months} {months === 1 ? 'month' : 'months'}</dd></div>
               </dl>
@@ -191,7 +191,7 @@ function Share({ t }: { t: Township }) {
   return (
     <main className="screen">
       <Top title="Resident report" back="/app" />
-      <p className="muted">Pramaan sends this report to every home on the 5th of each month. Share it in the society WhatsApp group as well.</p>
+      <p className="muted">Send this report to every home in the society WhatsApp group. In the next version, Pramaan will send it to each home directly on the 5th of every month.</p>
       <div className="rp-preview">
         <div className="wa-bubble">{whatsappText(t, latestMonth(t)!)}</div>
         <a className="btn btn-wa btn-block" href={whatsappLink(whatsappText(t, latestMonth(t)!))} target="_blank" rel="noreferrer"><Icon.wa />Send on WhatsApp</a>
@@ -233,18 +233,18 @@ function Detail({ t }: { t: Township }) {
         <div><span className="mono det-v">{fmt(x.value, 1)}</span><span className="muted">{d.unit}, {quarterLabel(hist[hist.length - 1].q)}</span></div>
       </section>
       <Scale k={key} g={x.grade} />
-      <h2 className="sec">Two sources</h2>
+      <h2 className="sec">The two records compared</h2>
       <div className="srcs">
         <div><span className="muted small">{srcA}</span><span className="mono">{fmt(x.sourceA, 1)}</span><span className="small">{d.primary}</span></div>
         <div><span className="muted small">{srcB}</span><span className="mono">{fmt(x.sourceB, 1)}</span><span className="small">{d.check}</span></div>
       </div>
-      <p className={`tag ${x.flagged ? 'tag-warn' : 'tag-ok'} det-gap`}>{x.gap === null ? 'No reading' : `${fmt(x.gap * 100, 1)}% apart, limit ${TOLERANCE * 100}%`}</p>
+      <p className={`tag ${x.flagged ? 'tag-warn' : 'tag-ok'} det-gap`}>{x.gap === null ? 'No reading' : `The two records differ by ${fmt(x.gap * 100, 1)}%. The limit is ${TOLERANCE * 100}%.`}</p>
       <p className="det-note">{x.note}</p>
       <h2 className="sec">Each quarter</h2>
       <div className="bars">
         {hist.map(h => <div key={h.q}><span className="mono small">{fmt(h.r.value, 0)}</span><i className={`g-${h.r.grade}`} style={{ height: `${Math.max(4, (((h.r.value ?? lo) - lo) / (hi - lo)) * 100)}%` }} /><span className="small muted">{quarterLabel(h.q).replace(/ \d{4}$/, '')}</span></div>)}
       </div>
-      <h2 className="sec">Why it counts</h2>
+      <h2 className="sec">Why this measure matters</h2>
       <p className="muted">{d.why}</p>{/* spacer for tab bar */}
       {faults.length > 0 && <><h2 className="sec">Faults affecting it</h2>
         <ul className="list">{faults.map(f => <li key={f.id}><Link to="/app/faults"><span className="li-t"><b>{f.title}</b><span>{rupees(f.rupeesPerYear)} a year{f.fixed ? ', fixed' : ''}</span></span><Icon.chev /></Link></li>)}</ul></>}

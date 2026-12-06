@@ -59,7 +59,7 @@ export default function Label() {
         <section className="lbl-foot">
           <div>
             <h2>How this grade was checked</h2>
-            <p className="muted">Each figure comes from the township’s own bills and logs, and a second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When two records differ by more than 8%, the worse figure is used. A document still to be uploaded scores E.</p>
+            <p className="muted">Each figure comes from the township’s own bills and logs, and a second record from another party confirms it: the bank statement, the pollution board lab test or the solar generation meter. When two records differ by more than 8%, the less favourable figure is used. A measure whose record has not been uploaded scores E, and the overall grade cannot be higher than C until it is uploaded.</p>
           </div>
           {qr && <figure><img src={qr} width={120} height={120} alt="QR code linking to this label" /><figcaption className="small muted">Scan to open this label</figcaption></figure>}
         </section>
