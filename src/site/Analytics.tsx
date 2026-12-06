@@ -2,7 +2,7 @@
 // and its sources, laid out so a judge can check each figure.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Key, QuarterResult, Township } from '../lib/model'
-import { FEE_BASE, FEE_SHARE, IND, feeFor, KEYS, MONTH, fmt, gradeMonth, lakh, monthLabel, rupees } from '../lib/model'
+import { FEE_PER_HOME, IND, feeFor, KEYS, MONTH, fmt, gradeMonth, lakh, monthLabel, rupees } from '../lib/model'
 import { FACTORS, weightsFor } from '../lib/score'
 import { ASSUMPTIONS } from '../lib/assumptions'
 import { findAnomalies } from '../lib/anomaly'
@@ -128,7 +128,7 @@ function Ladder({ t, gap }: { t: Township; gap: number }) {
   // Before an inspection nothing is counted as saved, so the outcome is shown as an estimate: half the gap,
   // which is what the Narmada Greens inspection confirmed.
   const basis = inspected ? confirmed : gap / 2
-  const fee = feeFor(t.homes, basis)
+  const fee = feeFor(t.homes)
   const net1 = basis - repair - fee, net2 = basis - fee
   const est = inspected ? '' : ', if half is confirmed'
   const rows: [string, number, string][] = [
@@ -141,12 +141,12 @@ function Ladder({ t, gap }: { t: Township; gap: number }) {
     : <div className="cost"><small>Cost of a verified grade{est}</small><b className="num">{money(-v)}</b><em>{rupees(-v / t.homes)} a home a year, for proof buyers and banks can rely on</em></div>
   return (
     <figure className="an-card an-wide" id="an-ladder">
-      <figcaption><b>From money wasted to what families keep</b><span>Every rupee figure on this site comes from this chain. The fee is {rupees(FEE_BASE)} a home a year plus {FEE_SHARE * 100}% of the savings the inspection confirms, paid by the residents’ association.</span></figcaption>
+      <figcaption><b>From money wasted to what families keep</b><span>Every rupee figure on this site comes from this chain. The fee is a flat {rupees(FEE_PER_HOME)} a home a year, paid by the residents’ association.</span></figcaption>
       <div className="lad">
         <ol className="lad-rows">{rows.map(([h, v, p]) => <li key={h}><div><b>{h}</b><p>{p}</p></div><span className="num">{money(v)}</span></li>)}</ol>
         <div className="lad-net">
           <div><small>Repairs, once</small><b className="num">{inspected ? `−${money(repair)}` : 'After inspection'}</b></div>
-          <div><small>Pramaan fee, a year{est}</small><b className="num">−{money(fee)}</b><em>{money(FEE_BASE * t.homes)} base + {money(FEE_SHARE * basis)} share</em></div>
+          <div><small>Pramaan fee, a year</small><b className="num">−{money(fee)}</b><em>{rupees(FEE_PER_HOME)} a home</em></div>
           {inspected ? <Net label="Left with residents, first year" v={net1} /> : <Net label="Left with residents, a year" v={net2} />}
           {inspected && <Net label="Left with residents, each year after" v={net2} />}
         </div>
