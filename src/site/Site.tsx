@@ -9,7 +9,7 @@ import { G, Icon, Logo } from '../ui/bits'
 import { MiniScale, Sparkle } from '../ui/grading'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { weightsFor } from '../lib/score'
+import { weightsFor, weightPct } from '../lib/score'
 
 const W = weightsFor(KEYS)
 const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -264,7 +264,7 @@ function Measures() {
           return (
             <SCard key={k} i={i} n={n} p={scrollYProgress}>
               <div className="sc-l">
-                <header><span className="tile-i"><Ind3D k={k} /></span><div><h3>{d.name}</h3><span>Measured in {d.unit}. Weight in the overall score: {Math.round(W[k] * 100)}%.</span></div></header>
+                <header><span className="tile-i"><Ind3D k={k} /></span><div><h3>{d.name}</h3><span>Measured in {d.unit}. Weight in the overall score: {weightPct(W, k)}%.</span></div></header>
                 <Mini t={t} m={m} />
                 <div className="tile-scale">{GRADES.map((g, j) => <span key={g}><G g={g} /><small className="num">{j < 4 ? `${d.lowerIsBetter ? '≤' : '≥'}${d.limits[j]}` : (d.lowerIsBetter ? `>${d.limits[3]}` : `<${d.limits[3]}`)}</small></span>)}</div>
               </div>
@@ -290,7 +290,7 @@ function Measures() {
             <p className="sc-p">Each weight combines three factors: the money families lose (40%), the risk to health and the law (30%) and the harm to the environment (30%). If treated sewage water fails its pollution board lab test, the overall grade is capped at D regardless of the other measures. Green cover will receive a weight after a year of satellite readings has been checked on site.</p>
           </div>
           <ul className="weights" aria-label="Weight of each measure">
-            {KEYS.map(k => <li key={k}><span>{IND[k].name}</span><i style={{ width: `${W[k] * 100 / 0.33}%` }} /><b className="num">{Math.round(W[k] * 100)}%</b></li>)}
+            {KEYS.map(k => <li key={k}><span>{IND[k].name}</span><i style={{ width: `${W[k] * 100 / 0.33}%` }} /><b className="num">{weightPct(W, k)}%</b></li>)}
           </ul>
         </SCard>
       </div>
