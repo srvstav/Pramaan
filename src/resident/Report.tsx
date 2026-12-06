@@ -51,7 +51,7 @@ export function Body({ t, m, action }: { t: Township; m: string; action?: ReactN
         caption={<>{monthLabel(m)} · sent {sentOn(m)}</>}
         money={<MoneyLine lost={x.lostMonth} homes={t.homes} uncounted={x.loss.uncounted} periodWord="month" />} />
 
-      <div className="sec-row"><h2 className="sec">Your {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} records in</span></div>
+      <div className="sec-row"><h2 className="sec">Your township's {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} records uploaded</span></div>
       <CardStack label="Measures" active={i} onActive={v => { setI(v); setEv(false) }}
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />

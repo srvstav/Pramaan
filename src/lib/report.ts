@@ -42,10 +42,10 @@ export function sentOn(ym: string) {
 export function explainGrade(r: QuarterResult) {
   const sc = Math.round(r.score.score)
   const cap = r.score.caps.find(c => c.grade === r.overall)
-  if (cap) return `The township scored ${sc} out of 100, which would be a ${r.score.averageGrade}, but the grade is held at ${r.overall} because ${cap.reason}`
+  if (cap) return `The township scored ${sc} out of 100, which corresponds to grade ${r.score.averageGrade}. The grade is capped at ${r.overall} because ${cap.reason}`
   const k = r.score.drags[0]
   const miss = r.readings[k].value === null
-  return `The township scored ${sc} out of 100. ${IND[k].name} ${miss ? 'has no record yet, so it' : ''} pulls the grade down the most.`.replace('  ', ' ')
+  return `The township scored ${sc} out of 100. ${IND[k].name} ${miss ? 'has no record yet, so it' : ''} lowers the grade the most.`.replace('  ', ' ')
 }
 
 export function monthReport(t: Township, month: string) {
@@ -66,8 +66,8 @@ export function monthReport(t: Township, month: string) {
 /** The month's money in one sentence, for the app and WhatsApp. */
 export function lossSentence(t: Township, lost: number, uncounted: Key[]) {
   const tail = uncounted.length ? ` ${uncounted.map(k => IND[k].name).join(' and ')} cannot be counted until ${uncounted.length === 1 ? 'its document is' : 'their documents are'} uploaded.` : ''
-  if (lost < 500) return `The township spent no more than an A-grade township of its size would this month.${tail}`
-  return `The township spent ${roundRs(lost)} more than an A-grade township of its size would this month, about ${rupees(lost / t.homes)} for each home.${tail}`
+  if (lost < 500) return `Your township spent no more this month than an efficient township would.${tail}`
+  return `Your township spent ${rupees(lost / t.homes)} more per home this month than an efficient township would, ${roundRs(lost)} in total.${tail}`
 }
 
 export const lineFor = (k: Key, value: number | null) =>
@@ -84,7 +84,7 @@ export function whatsappText(t: Township, month: string) {
   const x = monthReport(t, month)
   const lines = [
     `*${t.name} · ${monthLabel(month)}*`,
-    `Your township's numbers, sent by Pramaan to all ${t.homes.toLocaleString('en-IN')} homes.`,
+    `Monthly report for all ${t.homes.toLocaleString('en-IN')} homes, from Pramaan.`,
     '',
     ...x.keys.map(k => `${IND[k].name}: ${lineFor(k, x.readings[k].value)} (${x.readings[k].grade})`),
     '',
@@ -94,7 +94,7 @@ export function whatsappText(t: Township, month: string) {
   if (x.missing.length) lines.push(`${x.missing.length} ${x.missing.length === 1 ? 'document is' : 'documents are'} still to be uploaded.`)
   lines.push('', Capacitor.isNativePlatform()
     ? 'Open the Pramaan app to see every figure and its second record.'
-    : `See every figure and its second record: ${reportUrl(t.id, month)}`)
+    : `Each figure and its second record: ${reportUrl(t.id, month)}`)
   return lines.join('\n')
 }
 export const whatsappLink = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`

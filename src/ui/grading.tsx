@@ -163,15 +163,15 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
         <G g={x.grade} />
       </header>
       <div className="mc-v">
-        {x.value === null ? <span className="mc-miss">Document still to be uploaded</span> : <><b className="mono">{fmt(x.value, 0)}</b>{delta !== null && Math.abs(delta) >= 0.5 && <span className={`mc-d ${better ? 'good' : ''}`}>{delta < 0 ? '↓' : '↑'} {fmt(Math.abs(delta), 0)} {delta < 0 ? 'lower' : 'higher'} than the {periodWord} before</span>}</>}
+        {x.value === null ? <span className="mc-miss">The record for this period has not been uploaded.</span> : <><b className="mono">{fmt(x.value, 0)}</b>{delta !== null && Math.abs(delta) >= 0.5 && <span className={`mc-d ${better ? 'good' : ''}`}>{delta < 0 ? '↓' : '↑'} {fmt(Math.abs(delta), 0)} {delta < 0 ? 'lower' : 'higher'} than the {periodWord} before</span>}</>}
       </div>
       <MiniScale k={k} v={x.value} />
       <dl className="mc-rows">
-        <div><dt>Spent above the A level</dt><dd>{money === null ? 'Bill not in yet' : k === 'reuse' ? 'Counted in water' : k === 'waste' ? '₹0, flat city fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
-        <div><dt>Share of the grade</dt><dd><b className="mono">{Math.round(r.score.weights[k] * 100)}%</b>, scored <b className="mono">{Math.round(r.score.parts[k])}</b> of 100</dd></div>
-        <div><dt>Checked against a second record</dt><dd>{x.value === null ? 'Waiting' : x.gap === null ? 'Not needed' : x.flagged ? `${fmt(x.gap * 100, 1)}% apart, so the worse counts` : 'They match'}</dd></div>
+        <div><dt>Extra spending this period</dt><dd>{money === null ? 'Not calculated until the bill is uploaded' : k === 'reuse' ? 'Included in water drawn' : k === 'waste' ? '₹0, because Indore charges a flat waste fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
+        <div><dt>Weight and score</dt><dd>Weight <b className="mono">{Math.round(r.score.weights[k] * 100)}%</b>, score <b className="mono">{Math.round(r.score.parts[k])}</b> out of 100</dd></div>
+        <div><dt>Second record</dt><dd>{x.value === null ? 'Not yet uploaded' : x.gap === null ? 'Not required' : x.flagged ? `Differs by ${fmt(x.gap * 100, 1)}%, so the less favourable figure is used` : 'Agrees within 8%'}</dd></div>
       </dl>
-      {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the records' : 'See the records'}</button>}
+      {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the source records' : 'Show the source records'}</button>}
     </article>
   )
 }
@@ -200,9 +200,9 @@ export function MoneyLine({ lost, homes, uncounted, periodWord }: { lost: number
   return (
     <>
       {lost < 500
-        ? <p>No money wasted this {periodWord}. The township spent what an A-grade township would.</p>
-        : <p><b className="mono">{roundRs(lost)}</b> more than an A-grade township would spend this {periodWord}. That is <b className="mono">{rupees(lost / homes)}</b> for each home.</p>}
-      {uncounted.length > 0 && <small>{uncounted.map(k => IND[k].short).join(' and ')} will be added once {uncounted.length === 1 ? 'its bill comes' : 'their bills come'} in.</small>}
+        ? <p>Your township spent no more this {periodWord} than an efficient township would.</p>
+        : <p>Your township spent <b className="mono">{rupees(lost / homes)}</b> more per home this {periodWord} than an efficient township would, <b className="mono">{roundRs(lost)}</b> in total.</p>}
+      {uncounted.length > 0 && <small>{uncounted.map(k => IND[k].short).join(' and ')} will be included once {uncounted.length === 1 ? 'its bill is' : 'their bills are'} uploaded.</small>}
     </>
   )
 }

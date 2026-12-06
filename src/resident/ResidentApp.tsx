@@ -83,12 +83,12 @@ function Fixes({ t }: { t: Township }) {
   return (
     <main className="screen">
       <header className="top"><Back to="/home" /><h1>Fixes</h1><span className="tag">Sample data</span></header>
-      {t.faults.length === 0 ? <section className="fx-none"><Pic n="check" size={72} /><b>No faults confirmed at {t.name} yet.</b><span>When the monthly check spots something unusual, an inspector visits. Anything they confirm appears here with what it costs your home.</span></section> : <>
+      {t.faults.length === 0 ? <section className="fx-none"><Pic n="check" size={72} /><b>No faults have been confirmed at {t.name}.</b><span>When the monthly check flags an unusual month, an inspector visits the township. Each fault the inspector confirms is listed here with its yearly cost to your home.</span></section> : <>
         <section className="fx-sum">
           <Pic n="hammer" className="fx-pic" />
           <b className="mono">{rupees(save / t.homes)}</b>
-          <span>a year back for your home once the {open.length} open {open.length === 1 ? 'fault is' : 'faults are'} fixed.</span>
-          {repair > 0 && <small>The repairs cost {rupees(repair / t.homes)} a home once, so they pay for themselves in about {Math.max(1, Math.round((repair / save) * 12))} months.</small>}
+          <span>saved per home each year once the {open.length} open {open.length === 1 ? 'fault is' : 'faults are'} repaired.</span>
+          {repair > 0 && <small>The repairs cost {rupees(repair / t.homes)} per home once, so the saving repays them in about {Math.max(1, Math.round((repair / save) * 12))} months.</small>}
         </section>
         <ul className="faults">
           {list.map(f => (
@@ -96,9 +96,9 @@ function Fixes({ t }: { t: Township }) {
               <div className="f-head"><span className="mc-i"><Ind3D k={f.key} /></span><b>{f.title}</b><span className={`tag ${f.fixed ? 'tag-ok' : ''}`}>{f.fixed ? 'Fixed' : 'Open'}</span></div>
               <p>{f.fix}</p>
               <dl className="f-nums f3">
-                <div><dt>Wasted a year</dt><dd>{f.quantity.replace(/ a year$/, '')}</dd></div>
-                <div><dt>Your share a year</dt><dd className="mono">{f.rupeesPerYear ? rupees(f.rupeesPerYear / t.homes) : '₹0'}</dd></div>
-                <div><dt>Repair, your share</dt><dd className="mono">{f.repairRs ? rupees(f.repairRs / t.homes) : '–'}</dd></div>
+                <div><dt>Wasted per year</dt><dd>{f.quantity.replace(/ a year$/, '')}</dd></div>
+                <div><dt>Cost to your home per year</dt><dd className="mono">{f.rupeesPerYear ? rupees(f.rupeesPerYear / t.homes) : '₹0'}</dd></div>
+                <div><dt>Your home's share of the repair</dt><dd className="mono">{f.repairRs ? rupees(f.repairRs / t.homes) : '–'}</dd></div>
               </dl>
               {!f.rupeesPerYear && <small className="muted">Saves no money because Indore charges waste collection at a flat fee, but on-site composting is a legal duty for large townships.</small>}
             </li>))}
@@ -109,10 +109,10 @@ function Fixes({ t }: { t: Township }) {
 
 function About() {
   const steps: [PicName, string, string][] = [
-    ['receipt', 'Bills go in', 'Your manager uploads them each month.'],
-    ['search', 'Each one is checked', 'Against the bank, the lab or the meter.'],
-    ['chart', 'You get a grade', 'A to E for each measure, and one overall.'],
-    ['chat', 'Everyone sees it', 'Here and on WhatsApp, on the same day.'],
+    ['receipt', 'The society uploads its records', 'Each month the society manager uploads the water, electricity and waste bills, the sewage plant report and the bank statement.'],
+    ['search', 'Each record is checked', 'Each bill is matched with its payment in the bank statement. Reused water is matched with the lab test, and solar with the generation meter.'],
+    ['chart', 'The township is graded', 'Each of the five measures gets a grade from A to E, and the five combine into one overall grade.'],
+    ['chat', 'Every home receives the report', 'Every home receives the same report on the same day, in this app and on WhatsApp.'],
   ]
   return (
     <main className="screen ra-about">
@@ -120,7 +120,7 @@ function About() {
       <ol className="ra-steps3">
         {steps.map(([n, h, p], i) => <li key={h}><Pic n={n} size={64} /><div><small className="mono">0{i + 1}</small><b>{h}</b><span>{p}</span></div></li>)}
       </ol>
-      <div className="ra-doubt"><Pic n="question" size={48} /><span>A number looks wrong? Open it and tap <b>I doubt this</b>.</span></div>
+      <div className="ra-doubt"><Pic n="question" size={48} /><span>If you believe a number is wrong, open it and tap <b>I doubt this</b>. Your doubt is recorded against that number.</span></div>
       <Link className="btn btn-line btn-block" to="/app">Committee login</Link>
     </main>
   )
@@ -131,18 +131,18 @@ function Learn() {
   return (
     <main className="screen lm">
       <header className="top"><Back to="/home" /><h1>Learn more</h1></header>
-      <div className="lm-hero"><Pic n="books" size={64} /><span>Where each number comes from, the rates we use and how the grade is worked out.</span></div>
+      <div className="lm-hero"><Pic n="books" size={64} /><span>This page lists the source of each number, the rates used and how the grade is calculated.</span></div>
 
       <h2 className="sec">Where each number comes from</h2>
       <ul className="lm-list">
         {KEYS.map(k => (
           <li key={k}><details>
-            <summary className="lm-h"><span className="mc-i"><Ind3D k={k} /></span><span><b>{IND[k].name}</b><small>{IND[k].unit} · {Math.round(W[k] * 100)}% of the grade</small></span><Icon.chev /></summary>
+            <summary className="lm-h"><span className="mc-i"><Ind3D k={k} /></span><span><b>{IND[k].name}</b><small>Measured in {IND[k].unit}. Weight in the overall score: {Math.round(W[k] * 100)}%.</small></span><Icon.chev /></summary>
             <dl>
-              <div><dt>Read from</dt><dd>{IND[k].primary}</dd></div>
+              <div><dt>Source record</dt><dd>{IND[k].primary}</dd></div>
               <div><dt>Checked against</dt><dd>{IND[k].check}</dd></div>
               <div><dt>Grade limits</dt><dd className="mono">{GRADES.slice(0, 4).map((g, i) => `${g} ${IND[k].lowerIsBetter ? '≤' : '≥'}${IND[k].limits[i]}`).join(' · ')}</dd></div>
-              <div><dt>Money</dt><dd>{LOSS_BASIS[k]}</dd></div>
+              <div><dt>How the money is counted</dt><dd>{LOSS_BASIS[k]}</dd></div>
             </dl>
           </details></li>))}
       </ul>
@@ -152,15 +152,15 @@ function Learn() {
         {ASSUMPTIONS.map(a => <li key={a.k}><div><b>{a.k}</b><span className="mono">{a.v}</span></div><small>{a.src}</small></li>)}
       </ul>
 
-      <h2 className="sec">How the grade is worked out</h2>
+      <h2 className="sec">How the grade is calculated</h2>
       <ul className="lm-list lm-rows">
-        <li><div><b>Weight of a measure</b><span className="mono">0.4 M + 0.3 H + 0.3 E</span></div><small>M is its share of the money a township can recover, H its health and legal risk, E its environmental harm. H and E are the team’s judgement, open to challenge.</small></li>
+        <li><div><b>Weight of a measure</b><span className="mono">0.4 M + 0.3 H + 0.3 E</span></div><small>M is the measure’s share of the money a township can recover, H is its health and legal risk, and E is its environmental harm. H and E are the team’s judgement and are stated so that anyone can question them.</small></li>
         <li><div><b>Score to grade</b><span className="mono">A ≥80 · B ≥65 · C ≥50 · D ≥35</span></div><small>Each measure scores 0 to 100, and the overall score is the weighted average.</small></li>
-        <li><div><b>Failed lab test</b><span className="mono">at most D</span></div><small>Treated sewage water outside the discharge limits is a health risk.</small></li>
-        <li><div><b>Wet waste below 30%</b><span className="mono">at most C</span></div><small>Below the on-site processing duty of the Solid Waste Management Rules 2016.</small></li>
-        <li><div><b>Any record missing</b><span className="mono">at most C</span></div><small>The grade stays provisional until every record is in.</small></li>
-        <li><div><b>Any measure at D or E</b><span className="mono">at most B</span></div><small>An A needs every measure at C or better.</small></li>
-        <li><div><b>Two records disagree</b><span className="mono">over {TOLERANCE * 100}%</span></div><small>The worse figure counts and an inspector visits.</small></li>
+        <li><div><b>A failed sewage lab test</b><span className="mono">at most D</span></div><small>Treated sewage water outside the discharge limits is a risk to residents’ health.</small></li>
+        <li><div><b>Less than 30% of wet waste composted</b><span className="mono">at most C</span></div><small>The Solid Waste Management Rules require large townships to process their wet waste.</small></li>
+        <li><div><b>A missing record</b><span className="mono">at most C</span></div><small>The missing measure scores E, and the grade remains provisional until every record is uploaded.</small></li>
+        <li><div><b>Any measure graded D or E</b><span className="mono">at most B</span></div><small>An overall A requires every measure to be graded C or better.</small></li>
+        <li><div><b>Two records differ</b><span className="mono">by more than {TOLERANCE * 100}%</span></div><small>The less favourable figure is used, and the township is flagged for inspection.</small></li>
       </ul>
     </main>
   )
