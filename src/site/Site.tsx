@@ -16,6 +16,7 @@ const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 import '../resident/resident.css'
 import './site.css'
 import Analytics, { Built } from './Analytics'
+import JevModel from './JevModel'
 import { Ind3D, Pic } from '../ui/three'
 import type { PicName } from '../ui/three'
 
@@ -443,7 +444,7 @@ function jump(e: React.MouseEvent) {
   document.getElementById(h.slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
-const SECTIONS: [string, string][] = [['measures', 'What we grade'], ['how', 'How it works'], ['analytics', 'Analytics'], ['money', 'Business model'], ['built', 'What we built'], ['sources', 'Sources']]
+const SECTIONS: [string, string][] = [['measures', 'What we grade'], ['how', 'How it works'], ['jev', 'Grade model'], ['analytics', 'Analytics'], ['money', 'Business model'], ['built', 'What we built'], ['sources', 'Sources']]
 
 /** Which section is on screen, for the nav, plus how far down the page the reader is. */
 function useSpy() {
@@ -487,6 +488,7 @@ export default function Site() {
       <Stakes />
       <Measures />
       <Flow />
+      <JevModel />
       <Report />
       <Analytics />
       <Calculator />
