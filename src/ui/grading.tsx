@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { Grade, Key, QuarterResult } from '../lib/model'
 import { GRADES, IND, fmt, rupees } from '../lib/model'
-import { BANDS } from '../lib/score'
+import { BANDS, weightPct } from '../lib/score'
 import { roundRs } from '../lib/report'
 import { G } from './bits'
 import { tap } from '../native'
@@ -168,7 +168,7 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
       <MiniScale k={k} v={x.value} />
       <dl className="mc-rows">
         <div><dt>Extra spending this period</dt><dd>{money === null ? 'Not calculated until the bill is uploaded' : k === 'reuse' ? 'Included in water drawn' : k === 'waste' ? '₹0, because Indore charges a flat waste fee' : money < 500 ? '₹0' : <b className="mono">{roundRs(money)}</b>}</dd></div>
-        <div><dt>Weight and score</dt><dd>Weight <b className="mono">{Math.round(r.score.weights[k] * 100)}%</b>, score <b className="mono">{Math.round(r.score.parts[k])}</b> out of 100</dd></div>
+        <div><dt>Weight and score</dt><dd>Weight <b className="mono">{weightPct(r.score.weights, k)}%</b>, score <b className="mono">{Math.round(r.score.parts[k])}</b> out of 100</dd></div>
         <div><dt>Second record</dt><dd>{x.value === null ? 'Not yet uploaded' : x.gap === null ? 'Not required' : x.flagged ? `Differs by ${fmt(x.gap * 100, 1)}%, so the less favourable figure is used` : 'Agrees within 8%'}</dd></div>
       </dl>
       {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the source records' : 'Show the source records'}</button>}

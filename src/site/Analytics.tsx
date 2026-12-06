@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Key, QuarterResult, Township } from '../lib/model'
 import { FEE_PER_HOME, IND, feeFor, KEYS, MONTH, fmt, gradeMonth, lakh, monthLabel, rupees } from '../lib/model'
-import { FACTORS, weightsFor } from '../lib/score'
+import { FACTORS, weightsFor, weightPct } from '../lib/score'
 import { ASSUMPTIONS } from '../lib/assumptions'
 import { findAnomalies } from '../lib/anomaly'
 import type { Anomaly } from '../lib/anomaly'
@@ -306,7 +306,7 @@ function ReadingsTable({ t, data }: { t: Township; data: Row[] }) {
             <tr key={k}>
               <td><span className="an-m"><Ind3D k={k} /><span>{IND[k].name}<small>{IND[k].unit}</small></span></span></td>
               {data.map(p => { const r = p.r.readings[k]; return <td key={p.m} className="r"><span className="an-v"><span className="num">{r.value === null ? '–' : fmt(r.value, 0)}</span><G g={r.grade} /></span></td> })}
-              <td className="r num">{Math.round(W[k] * 100)}%</td>
+              <td className="r num">{weightPct(W, k)}%</td>
             </tr>))}
           <tr className="an-tot"><td>Overall</td>{data.map(p => <td key={p.m} className="r"><span className="an-v"><span className="num">{Math.round(p.r.score.score)}</span><G g={p.r.overall} /></span></td>)}<td className="r" /></tr>
         </tbody>
@@ -344,7 +344,7 @@ function Model() {
       <div className="scroll"><table className="an-t">
         <thead><tr><th>Measure</th><th className="r">Money</th><th className="r">Health and legal</th><th className="r">Environment</th><th className="r">Weight</th><th>Why</th></tr></thead>
         <tbody>{KEYS.map(k => (
-          <tr key={k}><td><span className="an-m"><Ind3D k={k} /><span>{IND[k].name}</span></span></td><td className="r num">{fmt(FACTORS[k].money, 2)}</td><td className="r num">{fmt(FACTORS[k].health, 1)}</td><td className="r num">{fmt(FACTORS[k].env, 1)}</td><td className="r num"><b>{Math.round(W[k] * 100)}%</b></td><td className="an-why">{FACTORS[k].why}</td></tr>))}
+          <tr key={k}><td><span className="an-m"><Ind3D k={k} /><span>{IND[k].name}</span></span></td><td className="r num">{fmt(FACTORS[k].money, 2)}</td><td className="r num">{fmt(FACTORS[k].health, 1)}</td><td className="r num">{fmt(FACTORS[k].env, 1)}</td><td className="r num"><b>{weightPct(W, k)}%</b></td><td className="an-why">{FACTORS[k].why}</td></tr>))}
         </tbody>
       </table></div>
       <ul className="an-caps">

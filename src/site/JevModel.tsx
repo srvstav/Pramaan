@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import type { Grade, Key, Reading, Township } from '../lib/model'
 import { GRADES, IND, KEYS, TOLERANCE, fmt, gradeFor, gradeMonth, monthLabel } from '../lib/model'
 import { sampleTownships } from '../lib/sample'
-import { BANDS, FACTORS, scoreTownship, weightsFor } from '../lib/score'
+import { BANDS, FACTORS, scoreTownship, weightsFor, weightPct } from '../lib/score'
 import { Ind3D } from '../ui/three'
 import './jev.css'
 
@@ -135,7 +135,7 @@ export default function JevModel({ standalone }: { standalone?: boolean }) {
                     </div>
                     <span className={`g g-${c.grade}`}>{c.grade}</span>
                     <div className="jev-pts"><b className="num">{fmt(res.parts[k], 0)}</b><small>score</small></div>
-                    <div className="jev-pts"><b className="num">{Math.round(res.weights[k] * 100)}%</b><small>weight</small></div>
+                    <div className="jev-pts"><b className="num">{weightPct(res.weights, k)}%</b><small>weight</small></div>
                     <div className="jev-pts jev-pts-k"><b className="num">{fmt(pts, 1)}</b><small>points</small></div>
                     <label className="jev-miss"><input type="checkbox" checked={s.missing[k]} onChange={() => miss(k)} /> Record missing</label>
                     {(s.missing[k] || (k === 'reuse' && s.lab) || (k === 'water' && s.bank > TOLERANCE)) && (
@@ -174,7 +174,7 @@ export default function JevModel({ standalone }: { standalone?: boolean }) {
                 {keys.map(k => <i key={k} className={`js-${k}`} style={{ width: `${res.weights[k] * res.parts[k]}%` }} title={IND[k].name} />)}
               </div>
               <ul>
-                {keys.map(k => <li key={k}><i className={`js-${k}`} />{IND[k].short} <span className="num">{Math.round(res.weights[k] * 100)}% × {fmt(res.parts[k], 0)} = {fmt(res.weights[k] * res.parts[k], 1)}</span></li>)}
+                {keys.map(k => <li key={k}><i className={`js-${k}`} />{IND[k].short} <span className="num">{weightPct(res.weights, k)}% × {fmt(res.parts[k], 0)} = {fmt(res.weights[k] * res.parts[k], 1)}</span></li>)}
               </ul>
               <p>Grade bands: A from 80, B from 65, C from 50, D from 35, and E below 35.</p>
             </div>
@@ -194,7 +194,7 @@ export default function JevModel({ standalone }: { standalone?: boolean }) {
                     return part > 0 && <i key={c} className={c} style={{ width: `${(part / raw(k)) * 100}%` }} title={`${fl} × ${fmt(x, dp)}`}>{part / maxRaw > 0.13 ? `${fl} × ${fmt(x, dp)}` : ''}</i>
                   })}
                 </span>
-                <b className="num">{Math.round(W[k] * 100)}%</b>
+                <b className="num">{weightPct(W, k)}%</b>
               </li>
             ))}
           </ul>

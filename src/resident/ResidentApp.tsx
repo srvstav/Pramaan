@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import type { Township } from '../lib/model'
 import { GRADES, IND, KEYS, LOSS_BASIS, TOLERANCE, monthLabel, rupees } from '../lib/model'
-import { weightsFor } from '../lib/score'
+import { weightsFor, weightPct } from '../lib/score'
 import { ASSUMPTIONS } from '../lib/assumptions'
 import { useTownships } from '../lib/store'
 import { latestCompleteMonth, whatsappLink, whatsappText } from '../lib/report'
@@ -138,7 +138,7 @@ function Learn() {
       <ul className="lm-list">
         {KEYS.map(k => (
           <li key={k}><details>
-            <summary className="lm-h"><span className="mc-i"><Ind3D k={k} /></span><span><b>{IND[k].name}</b><small>Measured in {IND[k].unit}. Weight in the overall score: {Math.round(W[k] * 100)}%.</small></span><Icon.chev /></summary>
+            <summary className="lm-h"><span className="mc-i"><Ind3D k={k} /></span><span><b>{IND[k].name}</b><small>Measured in {IND[k].unit}. Weight in the overall score: {weightPct(W, k)}%.</small></span><Icon.chev /></summary>
             <dl>
               <div><dt>Source record</dt><dd>{IND[k].primary}</dd></div>
               <div><dt>Checked against</dt><dd>{IND[k].check}</dd></div>
