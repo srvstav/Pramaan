@@ -19,6 +19,8 @@ import Analytics, { Built } from './Analytics'
 import JevModel from './JevModel'
 import { Ind3D, Pic } from '../ui/three'
 import type { PicName } from '../ui/three'
+import { GREEN, greenOf } from '../lib/green'
+import { GreenMaps } from '../ui/green'
 
 /* ---------- small motion helpers ---------- */
 
@@ -250,11 +252,12 @@ function Measures() {
   const m = latestCompleteMonth(t)!
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const n = KEYS.length + 1
+  const n = KEYS.length + 2
+  const g = greenOf(t.id)
   return (
     <section className="measures wrap" id="measures">
-      <h2 className="h2" data-r>The five measures Pramaan grades each month</h2>
-      <p className="lead" data-r>Each measure is calculated from a bill or log and checked against a second, independent record. The figures shown are for the sample township {t.name} in {monthLabel(m)}.</p>
+      <h2 className="h2" data-r>The measures Pramaan grades</h2>
+      <p className="lead" data-r>Five measures are calculated each month from a bill or log and checked against a second, independent record. The sixth, green cover, is read once a year from satellite images. The figures shown are for the sample township {t.name} in {monthLabel(m)}.</p>
       <div className="sstack" ref={ref}>
         {KEYS.map((k, i) => {
           const d = IND[k], Mini = MINI[k]
@@ -271,10 +274,20 @@ function Measures() {
             </SCard>
           )
         })}
-        <SCard i={KEYS.length} n={n} p={scrollYProgress} dark>
+        {g && <SCard i={KEYS.length} n={n} p={scrollYProgress}>
+          <div className="sc-l">
+            <header><span className="tile-i"><Pic n="green" /></span><div><h3>{GREEN.name}</h3><span>Measured as the change in green share of the township’s land, a year apart. Graded on its own, outside the weighted score.</span></div></header>
+            <GreenMaps id={t.id} g={g} />
+            <div className="tile-scale">{GRADES.map((gr, j) => <span key={gr}><G g={gr} /><small className="num">{j < 4 ? `≥${GREEN.limits[j]}` : `<${GREEN.limits[3]}`}</small></span>)}</div>
+          </div>
+          <div className="sc-r">
+            <div className="tile-src"><div><small>Source record</small><span>{GREEN.primary}</span></div><div><small>Checked against</small><span>{GREEN.check}</span></div></div>
+          </div>
+        </SCard>}
+        <SCard i={KEYS.length + 1} n={n} p={scrollYProgress} dark>
           <div className="sc-l">
             <h3 className="sc-big">The five measures carry different weights.</h3>
-            <p className="sc-p">Each weight combines three factors: the money families lose (40%), the risk to health and the law (30%) and the harm to the environment (30%). If treated sewage water fails its pollution board lab test, the overall grade is capped at D regardless of the other measures.</p>
+            <p className="sc-p">Each weight combines three factors: the money families lose (40%), the risk to health and the law (30%) and the harm to the environment (30%). If treated sewage water fails its pollution board lab test, the overall grade is capped at D regardless of the other measures. Green cover will receive a weight after a year of satellite readings has been checked on site.</p>
           </div>
           <ul className="weights" aria-label="Weight of each measure">
             {KEYS.map(k => <li key={k}><span>{IND[k].name}</span><i style={{ width: `${W[k] * 100 / 0.33}%` }} /><b className="num">{Math.round(W[k] * 100)}%</b></li>)}

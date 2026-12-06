@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
 import { IND, TOLERANCE, fmt, gradeMonth, monthLabel } from '../lib/model'
 import { useTownship } from '../lib/store'
+import { GreenResident } from '../ui/green'
 import { DOC_OF, doubtId, getDoubt, latestCompleteMonth, monthReport, prevMonth, sentOn, toggleDoubt } from '../lib/report'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
 import { DOCS } from '../app/Docs'
@@ -56,6 +57,7 @@ export function Body({ t, m, action }: { t: Township; m: string; action?: ReactN
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />
       {ev && <section className="ev-panel" key={k}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
+      <GreenResident id={t.id} name={t.name} />
     </>
   )
 }
