@@ -115,6 +115,8 @@ export interface Fault {
   effect: number
   repairRs: number
   fixed: boolean
+  /** The month the repair was made (YYYY-MM), for faults that are fixed. */
+  fixedMonth?: string
 }
 
 export interface Reading {
