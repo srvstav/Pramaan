@@ -54,6 +54,17 @@ const narmadaFaults: Fault[] = [
   { id: 'f4', key: 'waste', title: 'Composter handles only about 60% of wet waste', found: 'The weigh log shows about 40% of the wet waste going to the collector, while the composter is rated for all of it.', fix: 'Train housekeeping to separate waste at source and service the shredder.', quantity: '51 tonnes a year', effect: 15.5, rupeesPerYear: 0, repairRs: 50000, fixed: false },
 ]
 
+const malwaFaults: Fault[] = [
+  { id: 'm1', key: 'reuse', title: 'Sewage plant fails its lab test', found: 'The pollution board lab test failed in August, September and October. The inspection found one aeration blower out of service, so the sewage is not fully treated.', fix: 'Repair the aeration blower and retest the treated water.', quantity: '3 failed tests', effect: 0, rupeesPerYear: 0, repairRs: 180000, fixed: false },
+  { id: 'm2', key: 'water', title: 'An underground pipe leaks between the sump and tower C', found: 'Water drawn rose every month at a flat occupancy. The night flow test showed the bulk meter moving between midnight and 4 am.', fix: 'Repair the leaking section of the pipe.', quantity: '12,600 kL a year', effect: 15, rupeesPerYear: 360000, repairRs: 150000, fixed: false },
+  { id: 'm3', key: 'energy', title: 'Lift and corridor lights run all night', found: 'Common-area electricity is 49 units per home a month, well above similar townships. The inspection found no timers on corridor lights and two lifts that never enter standby.', fix: 'Fit timers on corridor lights and enable lift standby mode.', quantity: '58,000 units a year', effect: 7.5, rupeesPerYear: 420000, repairRs: 90000, fixed: false },
+]
+
+// Shipra Vihar fixed its overflowing tanks in July 2026, so its bills show the saving before and after the repair.
+const shipraFaults: Fault[] = [
+  { id: 's1', key: 'water', title: 'Overhead tanks overflowed at night', found: 'Water drawn was about 128 litres per person a day from January to June 2026. The inspection found float valves stuck open in 7 of 20 tanks.', fix: 'The float valves were replaced in July 2026 and an overflow alarm was fitted.', quantity: '18,500 kL a year', effect: 17, rupeesPerYear: 592000, repairRs: 90000, fixed: true, fixedMonth: '2026-07' },
+]
+
 export function sampleTownships(): Township[] {
   return [
     {
@@ -71,22 +82,33 @@ export function sampleTownships(): Township[] {
       id: 'malwa-heights', name: 'Malwa Heights', city: 'Indore', homes: 640, residents: 2300, rera: 'P-IND-19-2207', promised: allA, sample: true,
       solarKw: 60,
       months: build(640, 2300, 60, {
-        '2026-Q1': { water: 121, reuse: 61, energy: 39, solar: 91, waste: 68 },
-        '2026-Q2': { water: 119, reuse: 63, energy: 38, solar: 90, waste: 70 },
-        '2026-Q3': { water: 118, reuse: 64, energy: 38, solar: 88, waste: 70, labFail: ['2026-08', '2026-09'] },
-        '2026-Q4': { water: 117, reuse: 65, energy: 38, solar: 87, waste: 71, labFail: ['2026-10'] },
+        '2026-Q1': { water: 141, reuse: 48, energy: 47, solar: 74, waste: 46 },
+        '2026-Q2': { water: 143, reuse: 46, energy: 48, solar: 70, waste: 45 },
+        '2026-Q3': { water: 145, reuse: 44, energy: 49, solar: 68, waste: 44, labFail: ['2026-08', '2026-09'] },
+        '2026-Q4': { water: 146, reuse: 43, energy: 49, solar: 66, waste: 44, labFail: ['2026-10'] },
       }, '2026-11', 11),
-      faults: [],
+      faults: malwaFaults,
+    },
+    {
+      id: 'shipra-vihar', name: 'Shipra Vihar', city: 'Indore', homes: 800, residents: 2900, rera: 'P-IND-20-2861', promised: allA, sample: true,
+      solarKw: 80,
+      months: build(800, 2900, 80, {
+        '2026-Q1': { water: 128, reuse: 66, energy: 29, solar: 91, waste: 72 },
+        '2026-Q2': { water: 128, reuse: 66, energy: 29, solar: 91, waste: 73 },
+        '2026-Q3': { water: 111, reuse: 72, energy: 29, solar: 92, waste: 82 },
+        '2026-Q4': { water: 111, reuse: 73, energy: 29, solar: 92, waste: 83 },
+      }, '2026-11', 31),
+      faults: shipraFaults,
     },
     {
       id: 'rau-lake', name: 'Rau Lake Residency', city: 'Indore', homes: 420, residents: 1500, rera: 'P-IND-22-4410', sample: true,
-      promised: { water: 'B', reuse: 'B', energy: 'A', solar: 'A', waste: 'B' },
+      promised: allA,
       solarKw: 0,
       months: build(420, 1500, 0, {
-        '2026-Q1': { water: 117, reuse: 56, energy: 32, solar: 0, waste: 66 },
-        '2026-Q2': { water: 115, reuse: 57, energy: 31, solar: 0, waste: 67 },
-        '2026-Q3': { water: 113, reuse: 58, energy: 31, solar: 0, waste: 66 },
-        '2026-Q4': { water: 112, reuse: 59, energy: 31, solar: 0, waste: 67, skipWaste: ['2026-11'] },
+        '2026-Q1': { water: 107, reuse: 72, energy: 28, solar: 0, waste: 84 },
+        '2026-Q2': { water: 106, reuse: 73, energy: 28, solar: 0, waste: 85 },
+        '2026-Q3': { water: 105, reuse: 74, energy: 27, solar: 0, waste: 85 },
+        '2026-Q4': { water: 105, reuse: 74, energy: 27, solar: 0, waste: 86 },
       }, '2026-11', 23),
       faults: [],
     },

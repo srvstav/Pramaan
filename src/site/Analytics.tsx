@@ -76,7 +76,7 @@ export default function Analytics() {
       <p className="lead" data-r>This view shows every figure behind a township’s grade: the monthly score, the extra money spent, each reading and the faults found. Select a township to see its figures. All three townships are sample data.</p>
 
       <nav className="an-jump" aria-label="Analytics sections">
-        {[['an-trend', 'Grade and money'], ['an-read', 'Every reading'], ['an-faults', 'Faults'], ['an-ladder', 'Savings and fee'], ['an-compare', 'Compare'], ['an-model', 'Grading model'], ['sources', 'Sources']].map(([h, l]) => <a key={h} href={'#' + h}>{l}</a>)}
+        {[['an-trend', 'Grade and money'], ['an-saving', 'Repair saving'], ['an-read', 'Every reading'], ['an-faults', 'Faults'], ['an-ladder', 'Savings and fee'], ['an-compare', 'Compare'], ['an-model', 'Grading model'], ['sources', 'Sources']].map(([h, l]) => <a key={h} href={'#' + h}>{l}</a>)}
       </nav>
 
       <div className="an-pick" role="tablist" aria-label="Township">
@@ -85,7 +85,7 @@ export default function Analytics() {
 
       <div className="an-kpis">
         <div className="kpi kpi-dark"><span>Overall grade for {monthLabel(lastFull.m)}</span><b className="kpi-g">{lastFull.r.overall}</b><small>Weighted score of {Math.round(lastFull.r.score.score)} out of 100</small></div>
-        <div className="kpi"><span>Extra spending in {monthLabel(lastFull.m)}</span><b className="num">{roundRs(lastFull.r.loss.total)}</b><small>{rupees(lastFull.r.loss.total / t.homes)} per home more than an efficient township would spend.</small></div>
+        <div className="kpi"><span>Extra spending in {monthLabel(lastFull.m)}</span><b className="num">{roundRs(lastFull.r.loss.total)}</b><small>{lastFull.r.loss.total < 500 ? 'This township spends about what an efficient township would.' : `${rupees(lastFull.r.loss.total / t.homes)} per home more than an efficient township would spend.`}</small></div>
         <div className="kpi"><span>Extra spending over a year</span><b className="num">{money(gap)}</b><small>{rupees(gap / t.homes)} per home: the average month from {monthLabel(gapMonths(t)[0])} to {monthLabel(gapMonths(t)[gapMonths(t).length - 1])}, times 12.</small></div>
         <div className="kpi"><span>Faults identified</span><b className="num">{t.faults.length + toVisit.length}</b><small>{t.faults.length + toVisit.length === 0 ? 'No unusual month was found in the last twelve months.' : `${t.faults.length} confirmed by an inspection on site, and ${toVisit.length} flagged and awaiting an inspection.`}</small></div>
       </div>
@@ -117,6 +117,7 @@ export default function Analytics() {
         {waiting.length > 0 && <p className="an-wait"><b>Records not yet uploaded.</b> {waiting.map(waitName).join(' and ').replace(/^t/, 'T')} for {monthLabel(waiting[0].month)} {waiting.length > 1 || waitName(waiting[0]).endsWith('records') ? 'are' : 'is'} still to come. A missing record is not a fault, but the month’s grade remains provisional until the record is uploaded.</p>}
       </figure>
 
+      <BeforeAfter t={t} />
       <Ladder t={t} gap={gap} />
       <Compare all={all} onPick={pick} />
       <Model />
@@ -125,8 +126,50 @@ export default function Analytics() {
   )
 }
 
+/** Shifts a YYYY-MM month by n months. */
+const addMonths = (ym: string, n: number) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+
+/** Litres per person a day and the average price per kL over a set of months, from the water bills. */
+function waterOver(t: Township, months: string[]) {
+  const docs = t.months.filter(m => months.includes(m.month) && m.water)
+  if (docs.length !== months.length) return null
+  const kl = docs.reduce((s, m) => s + m.water!.municipalKl + m.water!.tankerKl, 0)
+  const rs = docs.reduce((s, m) => s + m.water!.municipalRs + m.water!.tankerRs, 0)
+  const days = docs.reduce((s, m) => s + new Date(+m.month.slice(0, 4), +m.month.slice(5), 0).getDate(), 0)
+  return { lpd: (kl * 1000) / (t.residents * days), rate: rs / kl }
+}
+
+/** For a repaired water fault: the bills for the three months before and after the repair, and the saving they show. */
+function BeforeAfter({ t }: { t: Township }) {
+  const f = t.faults.find(x => x.fixed && x.fixedMonth && x.key === 'water')
+  if (!f) return null
+  const before = [-3, -2, -1].map(n => addMonths(f.fixedMonth!, n)), after = [0, 1, 2].map(n => addMonths(f.fixedMonth!, n))
+  const b = waterOver(t, before), a = waterOver(t, after)
+  if (!b || !a) return null
+  const litres = b.lpd - a.lpd
+  const klMonth = (litres * t.residents * 30) / 1000
+  const month = klMonth * a.rate, year = month * 12
+  const kept = year / t.homes - FEE_PER_HOME
+  const range = (ms: string[]) => `${monthLabel(ms[0])} to ${monthLabel(ms[2])}`
+  return (
+    <figure className="an-card an-wide" id="an-saving">
+      <figcaption><b>What the repair saved</b><span>{t.name} replaced its overflowing tank valves in {monthLabel(f.fixedMonth!)}. The saving is worked out from its water bills for the three months before and the three months after the repair, per person, so a change in the number of residents does not affect it.</span></figcaption>
+      <div className="an-ba">
+        <div className="kpi"><span>Before the repair, {range(before)}</span><b className="num">{fmt(b.lpd, 0)} L</b><small>per person per day</small></div>
+        <div className="kpi"><span>After the repair, {range(after)}</span><b className="num">{fmt(a.lpd, 0)} L</b><small>per person per day</small></div>
+        <div className="kpi kpi-dark"><span>Saved per home</span><b className="num kpi-g">{rupees(month / t.homes)}</b><small>a month, which is {rupees(year / t.homes)} a year</small></div>
+      </div>
+      <p className="an-note">The drop is {fmt(litres, 0)} litres per person per day. For {t.residents.toLocaleString('en-IN')} residents over 30 days, that is {fmt(klMonth, 0)} kL a month, which at this township’s average water price of ₹{fmt(a.rate, 2)} per kL is {roundRs(month)} a month and {money(year)} a year. The repair cost {money(f.repairRs)} once, so it paid for itself within {Math.max(1, Math.ceil(f.repairRs / month))} {Math.ceil(f.repairRs / month) === 1 ? 'month' : 'months'}. After Pramaan’s fee of {rupees(FEE_PER_HOME)} per home a year, each home keeps {rupees(kept)} a year from this repair alone.</p>
+    </figure>
+  )
+}
+
 /** The chain from money wasted to what each family keeps, for one township, so every rupee claim can be traced. */
-function Ladder({ t, gap }: { t: Township; gap: number }) {
+function Ladder({ t, gap: gapAll }: { t: Township; gap: number }) {
+  // For a township that has already repaired a fault, the gap is taken from the months before the repair.
+  const fixedF = t.faults.find(f => f.fixed && f.fixedMonth)
+  const pre = fixedF ? t.months.filter(m => m.month < fixedF.fixedMonth!).map(m => gradeMonth(t, m.month)).filter(r => r.loss.uncounted.length === 0) : []
+  const gap = pre.length ? (pre.reduce((s, r) => s + r.loss.total, 0) / pre.length) * 12 : gapAll
   const confirmed = t.faults.reduce((s, f) => s + f.rupeesPerYear, 0)
   const repair = t.faults.reduce((s, f) => s + f.repairRs, 0)
   const inspected = t.faults.length > 0
@@ -137,8 +180,8 @@ function Ladder({ t, gap }: { t: Township; gap: number }) {
   const net1 = basis - repair - fee, net2 = basis - fee
   const est = inspected ? '' : ', if half is confirmed'
   const rows: [string, number, string][] = [
-    ['Extra spending over a year', gap, 'What this township spends in a year beyond what an efficient (grade A) township of the same size would pay, at its own rates.'],
-    ['Confirmed by inspection', confirmed, inspected ? `The yearly cost of the ${t.faults.length} faults an inspector confirmed, each priced at the township’s rates. This is the part that repairs can recover.` : 'This township has not been inspected yet. The first inspection will set this figure.'],
+    [pre.length ? 'Extra spending over a year, before the repair' : 'Extra spending over a year', gap, 'What this township spends in a year beyond what an efficient (grade A) township of the same size would pay, at its own rates.'],
+    ['Confirmed by inspection', confirmed, inspected ? `The yearly cost of the ${t.faults.length} ${t.faults.length === 1 ? 'fault' : 'faults'} an inspector confirmed, each priced at the township’s rates. This is the part that repairs can recover.` : 'This township has not been inspected yet. The first inspection will set this figure.'],
     ['Not yet explained', Math.max(0, gap - confirmed), 'The part of the extra spending that no confirmed fault explains yet. The fault finder continues to check it every month.'],
   ]
   const Net = ({ label, v }: { label: string; v: number }) => v >= 0
@@ -160,7 +203,7 @@ function Ladder({ t, gap }: { t: Township; gap: number }) {
         ? `${t.name} already spends close to what an efficient township would, so there is little waste to recover. For this township, the fee pays for a verified grade that buyers and banks can rely on, and it saves little money.`
         : !inspected
           ? `${t.name} has not been inspected yet, so nothing is counted as saved. The figures on the right assume the inspection confirms half the gap, as it did at Narmada Greens.`
-          : `Fixing what the inspector confirmed recovers ${Math.round((confirmed / gap) * 100)}% of the gap. The repairs pay for themselves in about ${Math.max(1, Math.round((repair / confirmed) * 12))} months.`}</p>
+          : `Fixing what the inspector confirmed recovers ${Math.min(100, Math.round((confirmed / gap) * 100))}% of the extra spending. The repairs pay for themselves in about ${Math.max(1, Math.round((repair / confirmed) * 12))} months.`}</p>
     </figure>
   )
 }
@@ -260,7 +303,7 @@ function Compare({ all, onPick }: { all: Township[]; onPick: (id: string) => voi
   })
   return (
     <figure className="an-card an-wide" id="an-compare">
-      <figcaption><b>The three sample townships compared</b><span>Each row shows a township’s latest month for which every record is uploaded. Select a row to open that township above.</span></figcaption>
+      <figcaption><b>The sample townships compared</b><span>Each row shows a township’s latest month for which every record is uploaded. Select a row to open that township above.</span></figcaption>
       <div className="scroll"><table className="an-t">
         <thead><tr><th>Township</th><th className="r">Homes</th><th>Month</th><th className="r">Score</th><th className="r">Grade</th><th className="r">Extra spending a year</th><th className="r">Per home</th><th>Measure that lowers the grade most</th></tr></thead>
         <tbody>{rows.map(({ t, r, worst }) => (
