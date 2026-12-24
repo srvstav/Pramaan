@@ -38,6 +38,20 @@ export function weightsFor(keys: Key[]) {
   return Object.fromEntries(keys.map(k => [k, raw(k) / total])) as Record<Key, number>
 }
 
+/**
+ * A weight as a whole percentage for display. Rounds by largest remainder, so the shown weights always
+ * add up to exactly 100. The score itself always uses the exact weights.
+ */
+export function weightPct(w: Partial<Record<Key, number>>, k: Key): number {
+  const ks = Object.keys(w) as Key[]
+  const exact = ks.map(x => (w[x] ?? 0) * 100)
+  const out = exact.map(Math.floor)
+  const order = ks.map((_, i) => i).sort((a, b) => (exact[b] - out[b]) - (exact[a] - out[a]))
+  const short = 100 - out.reduce((s, x) => s + x, 0)
+  for (let i = 0; i < short; i++) out[order[i]]++
+  return out[ks.indexOf(k)]
+}
+
 /** Score boundaries for A, B, C and D. Below the last is E. */
 export const BANDS = [80, 65, 50, 35]
 export const gradeOfScore = (s: number): Grade => GRADES[BANDS.findIndex(b => s >= b)] ?? 'E'

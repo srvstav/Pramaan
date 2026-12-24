@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Key, Township } from '../lib/model'
 import { IND, TOLERANCE, fmt, gradeMonth, monthLabel } from '../lib/model'
 import { useTownship } from '../lib/store'
+import { GreenResident } from '../ui/green'
 import { DOC_OF, doubtId, getDoubt, latestCompleteMonth, monthReport, prevMonth, sentOn, toggleDoubt } from '../lib/report'
 import { CardStack, GradeHero, MeasureCard, MeasureTab, MoneyLine } from '../ui/grading'
 import { DOCS } from '../app/Docs'
@@ -37,6 +38,9 @@ export default function Report() {
   )
 }
 
+// Defined once: an inline ref would run, and scroll the page, on every render.
+const scrollToPanel = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
 export function Body({ t, m, action }: { t: Township; m: string; action?: ReactNode }) {
   const x = monthReport(t, m)
   const r = gradeMonth(t, m)
@@ -51,11 +55,12 @@ export function Body({ t, m, action }: { t: Township; m: string; action?: ReactN
         caption={<>{monthLabel(m)} · sent {sentOn(m)}</>}
         money={<MoneyLine lost={x.lostMonth} homes={t.homes} uncounted={x.loss.uncounted} periodWord="month" />} />
 
-      <div className="sec-row"><h2 className="sec">Your {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} records in</span></div>
+      <div className="sec-row"><h2 className="sec">Your township's {x.keys.length} measures</h2><span className="small muted">{uploaded} of {x.keys.length} records uploaded</span></div>
       <CardStack label="Measures" active={i} onActive={v => { setI(v); setEv(false) }}
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />
-      {ev && <section className="ev-panel" key={k} ref={el => el?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><h3>The bill behind {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
+      {ev && <section className="ev-panel" key={k} ref={scrollToPanel}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
+      <GreenResident id={t.id} name={t.name} />
     </>
   )
 }

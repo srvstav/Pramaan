@@ -95,3 +95,6 @@
 .lad-net .cost { grid-column: 1 / -1; background: var(--mint); border-color: var(--mint); }
 .lad-net .cost em { color: var(--ink-2); }
 .lad-net > div:only-child, .lad-net .pos:nth-child(3):last-child { grid-column: 1 / -1; }
+.an-ba { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.an-ba .kpi:not(.kpi-dark) { background: var(--paper, #f2f6e6); }
+@media (max-width: 720px) { .an-ba { grid-template-columns: 1fr; } }
