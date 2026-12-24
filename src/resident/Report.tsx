@@ -38,6 +38,9 @@ export default function Report() {
   )
 }
 
+// Defined once: an inline ref would run, and scroll the page, on every render.
+const scrollToPanel = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
 export function Body({ t, m, action }: { t: Township; m: string; action?: ReactNode }) {
   const x = monthReport(t, m)
   const r = gradeMonth(t, m)
@@ -56,7 +59,7 @@ export function Body({ t, m, action }: { t: Township; m: string; action?: ReactN
       <CardStack label="Measures" active={i} onActive={v => { setI(v); setEv(false) }}
         items={x.keys.map(kk => ({ id: kk, tab: <MeasureTab k={kk} g={x.readings[kk].grade} />,
           node: <MeasureCard r={r} k={kk} prev={prev.monthsIn ? prev.readings[kk].value : null} periodWord="month" evidenceOpen={ev && kk === k} onEvidence={() => { tap(); setEv(o => !o) }} /> }))} />
-      {ev && <section className="ev-panel" key={k}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
+      {ev && <section className="ev-panel" key={k} ref={scrollToPanel}><h3>Records for {IND[k].name.toLowerCase()}</h3><Evidence t={t} m={m} k={k} /></section>}
       <GreenResident id={t.id} name={t.name} />
     </>
   )

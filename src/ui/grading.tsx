@@ -120,7 +120,7 @@ export function CardStack({ items, active, onActive, label }: { items: { id: str
           </button>
         ))}
       </div>
-      <p className="stk-hint" aria-live="polite"><span className="mono">{active + 1} / {n}</span> Swipe the card or tap a measure</p>
+      <p className="stk-hint" aria-live="polite"><span className="mono">{active + 1} / {n}</span> Tap the card to see its records, or swipe</p>
     </div>
   )
 }
@@ -155,8 +155,16 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
   const money = r.loss.byKey[k]
   const delta = x.value !== null && prev != null ? x.value - prev : null
   const better = delta !== null && (d.lowerIsBetter ? delta < 0 : delta > 0)
+  // Tapping anywhere on the card opens its records, unless the finger moved: then it was a swipe.
+  const down = useRef<{ x: number; y: number } | null>(null)
   return (
-    <article className="mc">
+    <article className={`mc ${onEvidence ? 'mc-tap' : ''}`}
+      onPointerDown={e => { down.current = { x: e.clientX, y: e.clientY } }}
+      onClick={e => {
+        if (!onEvidence || (e.target as HTMLElement).closest('button')) return
+        const s = down.current; if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) return
+        onEvidence()
+      }}>
       <header className="mc-head">
         <span className="mc-i"><Ind3D k={k} /></span>
         <div className="mc-t"><b>{d.name}</b><span>{d.unit}</span></div>
@@ -171,7 +179,7 @@ export function MeasureCard({ r, k, prev, periodWord, onEvidence, evidenceOpen }
         <div><dt>Weight and score</dt><dd>Weight <b className="mono">{weightPct(r.score.weights, k)}%</b>, score <b className="mono">{Math.round(r.score.parts[k])}</b> out of 100</dd></div>
         <div><dt>Second record</dt><dd>{x.value === null ? 'Not yet uploaded' : x.gap === null ? 'Not required' : x.flagged ? `Differs by ${fmt(x.gap * 100, 1)}%, so the less favourable figure is used` : 'Agrees within 8%'}</dd></div>
       </dl>
-      {onEvidence && <button className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}>{evidenceOpen ? 'Hide the source records' : 'Show the source records'}</button>}
+      {onEvidence && <button type="button" className="mc-ev" onClick={onEvidence} aria-expanded={evidenceOpen}><Pic n="receipt" size={22} />{evidenceOpen ? 'Hide the source records' : 'Show the source records'}</button>}
     </article>
   )
 }
